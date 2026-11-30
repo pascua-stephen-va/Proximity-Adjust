@@ -1,9 +1,15 @@
 import React from 'react';
+import { motion } from 'motion/react';
 import { ProximityLogoIcon } from './ProximityLogo';
 
 export function Footer() {
   return (
-    <footer className="mt-12 bg-[#001736] text-white border-t border-white/10 print:hidden">
+    <motion.footer
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.3, ease: [0.2, 0, 0, 1] }}
+      className="mt-12 bg-[#001736] dark:bg-[#040D1E] text-white border-t border-white/10 print:hidden"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           {/* Brand */}
@@ -31,6 +37,6 @@ export function Footer() {
           </div>
         </div>
       </div>
-    </footer>
+    </motion.footer>
   );
 }

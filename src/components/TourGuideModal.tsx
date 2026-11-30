@@ -1,21 +1,17 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  X, 
-  ChevronRight, 
-  ChevronLeft, 
-  CheckCircle2, 
-  Calculator, 
-  FileText, 
-  TableProperties, 
-  ShieldCheck, 
-  HelpCircle, 
-  Sparkles, 
-  DollarSign, 
-  Calendar, 
-  ListChecks, 
-  RotateCcw,
-  BookOpen,
-  ArrowRight
+import {
+  X,
+  ChevronRight,
+  ChevronLeft,
+  CheckCircle2,
+  Calculator,
+  TableProperties,
+  ShieldCheck,
+  Sparkles,
+  DollarSign,
+  Calendar,
+  ListChecks,
+  BookOpen
 } from 'lucide-react';
 import { motion, AnimatePresence, LayoutGroup } from 'motion/react';
 
@@ -31,7 +27,7 @@ interface TourStep {
   title: string;
   category: string;
   icon: React.ElementType;
-  badgeColor: string;
+  categoryColor: string;
   summary: string;
   points: {
     heading: string;
@@ -49,7 +45,7 @@ const TOUR_STEPS: TourStep[] = [
     title: 'Welcome to Proximity Adjust',
     category: 'System Overview',
     icon: ShieldCheck,
-    badgeColor: 'bg-[#00B2FF]/10 text-[#006AC1] border-[#00B2FF]/30',
+    categoryColor: 'text-[#006AC1] dark:text-[#38B6FF]',
     summary: 'The Proximity Outsourcing internal operations tool designed for high-precision Virtual Assistant client billing tie-ups, cancellations, and plan adjustments.',
     points: [
       {
@@ -62,7 +58,7 @@ const TOUR_STEPS: TourStep[] = [
       },
       {
         heading: 'Integrated Workflow',
-        description: 'Seamlessly transition from raw parameter calculation to a live itemized audit, scenario testing, and Excel export.'
+        description: 'Seamlessly transition from raw parameter calculation to a live itemized audit, editable client message preview, scenario saving, and Excel export.'
       }
     ],
     recommendedTab: 'calculator'
@@ -71,7 +67,7 @@ const TOUR_STEPS: TourStep[] = [
     title: 'Four Operational Settlement Modes',
     category: 'Settlement Engines',
     icon: Calculator,
-    badgeColor: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    categoryColor: 'text-emerald-700 dark:text-emerald-400',
     summary: 'Switch effortlessly between four specialized calculation modules at the top of the settlement parameters panel.',
     points: [
       {
@@ -80,7 +76,7 @@ const TOUR_STEPS: TourStep[] = [
       },
       {
         heading: 'Plan Proration Mode (Upgrade / Downgrade)',
-        description: 'Prorates unused portion of old plan coverage and credits it toward the new plan one-time invoice.'
+        description: 'Prorates unused portion of prior plan coverage and credits it toward the new plan adjustment or account credit.'
       },
       {
         heading: 'Active Refund / Account Credit Mode',
@@ -101,7 +97,7 @@ const TOUR_STEPS: TourStep[] = [
     title: 'Billing Cycles & Linked Working Days Basis',
     category: 'Core Formula',
     icon: Calendar,
-    badgeColor: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+    categoryColor: 'text-indigo-700 dark:text-indigo-400',
     summary: 'Daily pro-rates form the foundation for all financial calculations in the settlement engine.',
     points: [
       {
@@ -127,7 +123,7 @@ const TOUR_STEPS: TourStep[] = [
     title: 'Coverage End Methods & Notice Windows',
     category: 'Timeline Control',
     icon: DollarSign,
-    badgeColor: 'bg-amber-50 text-amber-700 border-amber-200',
+    categoryColor: 'text-amber-700 dark:text-amber-400',
     summary: 'Control how service termination dates and notice periods interact.',
     points: [
       {
@@ -139,117 +135,107 @@ const TOUR_STEPS: TourStep[] = [
         description: 'Specify an earlier hard stop date if service ended before the paid cycle finished. The system automatically computes unused paid business days for refund.'
       },
       {
-        heading: 'Notice Period & Business Days',
-        description: 'Defines the contractual notice window (e.g., 30 days) and counts valid Monday–Friday business days.'
+        heading: 'Input Validation Guardrails',
+        description: 'Inline warnings automatically flag date conflicts or fee edge cases before you copy or export a breakdown.'
       }
     ],
     recommendedTab: 'calculator'
   },
   {
-    title: 'Live Itemized Tie-Up Audit Breakdown',
+    title: 'Live Itemized Audit & Client Message Preview',
     category: 'Audit & Transparency',
     icon: ListChecks,
-    badgeColor: 'bg-sky-50 text-sky-700 border-sky-200',
-    summary: 'Review every financial movement line-by-line with complete transparency for client billing reviews.',
+    categoryColor: 'text-sky-700 dark:text-sky-400',
+    summary: 'Review every financial movement line-by-line and verify the client-facing explanation before sending.',
     points: [
       {
         heading: 'Detailed Line Items',
-        description: 'Displays the paid retainer, daily pro-rate base, effective coverage span, notice business days, and net adjustment subtotal.'
+        description: 'Displays the paid retainer, daily pro-rate base, effective coverage span, and net adjustment subtotal in tabular alignment.'
       },
       {
-        heading: 'Dynamic Explanations',
-        description: 'The audit table dynamically generates clear explanations tailored to the selected calculation method and override status.'
+        heading: 'Editable Client Tie-Up Preview',
+        description: 'Review or tweak the generated client message directly inside the preview box before copying to email or Slack.'
       },
       {
-        heading: 'Immediate Visual Feedback',
-        description: 'Highlights Client Refunds in emerald green and Balances Due in orange for rapid at-a-glance auditing.'
+        heading: 'One-Click Excel Audit Export',
+        description: 'Download a formatted multi-sheet .xlsx workbook containing both the parameter summary and step-by-step math audit.'
       }
     ],
     recommendedTab: 'calculator'
   },
   {
-    title: 'Scenario Matrix Benchmarking & Export',
+    title: 'Scenario Matrix Benchmarking & Custom Saves',
     category: 'Quality Assurance',
     icon: TableProperties,
-    badgeColor: 'bg-teal-50 text-teal-700 border-teal-200',
-    summary: 'Verify calculations against verified operational benchmarks or test custom scenarios.',
+    categoryColor: 'text-teal-700 dark:text-teal-400',
+    summary: 'Verify calculations against operational benchmarks or save your own recurring client scenarios.',
     points: [
       {
         heading: 'Built-in Test Cases',
-        description: 'Includes preloaded benchmark cases like Bob ($2,195 with 30-day notice and 3 unused days refund) and Acme Corp ($1,295 to $2,295 Upgrade).'
+        description: 'Includes verified benchmark cases like Bob ($2,195 with 30-day notice) and Acme Corp ($1,295 to $2,295 Upgrade).'
       },
       {
-        heading: 'One-Click Load',
-        description: 'Click "Load Scenario" to immediately populate all calculator parameters and inspect the result.'
+        heading: 'Save & Reload Custom Scenarios',
+        description: 'Click "Save Scenario" in the calculator to store client tie-ups locally and reload them anytime with one click.'
       },
       {
-        heading: 'Excel / CSV Multi-Sheet Export',
-        description: 'Export clean audit spreadsheets directly from the Scenario Matrix tab anytime.'
+        heading: 'Excel / CSV Bulk Import & Export',
+        description: 'Export multi-sheet spreadsheets or import custom scenario sheets directly from the Scenario Matrix tab.'
       }
     ],
     recommendedTab: 'scenarios'
   }
 ];
 
-// Material 3 Expressive shared-axis slide variants
 const slideVariants = {
   enter: (direction: number) => ({
-    x: direction > 0 ? 36 : -36,
+    x: direction > 0 ? 32 : -32,
     opacity: 0,
-    scale: 0.98,
-    filter: 'blur(3px)',
+    scale: 0.98
   }),
   center: {
     x: 0,
     opacity: 1,
     scale: 1,
-    filter: 'blur(0px)',
     transition: {
-      x: { type: 'spring', stiffness: 340, damping: 28 },
-      opacity: { duration: 0.28, ease: [0.2, 0, 0, 1] },
-      scale: { type: 'spring', stiffness: 340, damping: 28 },
-      filter: { duration: 0.2 },
-      staggerChildren: 0.05,
-      delayChildren: 0.04,
+      x: { type: 'spring' as const, stiffness: 360, damping: 30 },
+      opacity: { duration: 0.22, ease: [0.2, 0, 0, 1] as const },
+      scale: { type: 'spring' as const, stiffness: 360, damping: 30 },
+      staggerChildren: 0.04,
+      delayChildren: 0.03
     }
   },
   exit: (direction: number) => ({
-    x: direction > 0 ? -36 : 36,
+    x: direction > 0 ? -32 : 32,
     opacity: 0,
     scale: 0.98,
-    filter: 'blur(3px)',
     transition: {
-      x: { type: 'spring', stiffness: 340, damping: 28 },
-      opacity: { duration: 0.2, ease: [0.3, 0, 0.8, 0.15] },
-      scale: { type: 'spring', stiffness: 340, damping: 28 },
-      filter: { duration: 0.15 }
+      x: { type: 'spring' as const, stiffness: 360, damping: 30 },
+      opacity: { duration: 0.16, ease: [0.3, 0, 0.8, 0.15] as const },
+      scale: { type: 'spring' as const, stiffness: 360, damping: 30 }
     }
   })
 };
 
-// Expressive point item cascade
 const pointVariants = {
   enter: {
     opacity: 0,
-    y: 10,
-    scale: 0.97,
+    y: 8
   },
   center: {
     opacity: 1,
     y: 0,
-    scale: 1,
     transition: {
-      type: 'spring',
-      stiffness: 400,
-      damping: 26,
+      type: 'spring' as const,
+      stiffness: 420,
+      damping: 28
     }
   },
   exit: {
     opacity: 0,
-    y: -8,
+    y: -6,
     transition: {
-      duration: 0.15,
-      ease: [0.2, 0, 0, 1]
+      duration: 0.14
     }
   }
 };
@@ -258,31 +244,12 @@ export function TourGuideModal({ isOpen, onClose, onSelectTab, initialTab, isFir
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [direction, setDirection] = useState<number>(1);
 
-  // Reset step index when opened fresh
   useEffect(() => {
     if (isOpen) {
       setCurrentStepIndex(0);
       setDirection(1);
     }
   }, [isOpen]);
-
-  // Keyboard navigation (Arrow keys & Escape)
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        handleFinish();
-      } else if (e.key === 'ArrowRight') {
-        handleNext();
-      } else if (e.key === 'ArrowLeft') {
-        handlePrev();
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, currentStepIndex]);
 
   const currentStep = TOUR_STEPS[currentStepIndex];
   const isFirst = currentStepIndex === 0;
@@ -328,52 +295,60 @@ export function TourGuideModal({ isOpen, onClose, onSelectTab, initialTab, isFir
     onClose();
   };
 
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        handleFinish();
+      } else if (e.key === 'ArrowRight') {
+        handleNext();
+      } else if (e.key === 'ArrowLeft') {
+        handlePrev();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, currentStepIndex]);
+
   const StepIcon = currentStep.icon;
 
   return (
     <AnimatePresence>
       {isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 overflow-hidden select-none">
-          
-          {/* Material 3 Expressive Scrim / Backdrop with Blur */}
-          <motion.div 
+          {/* Backdrop */}
+          <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.28, ease: [0.2, 0, 0, 1] }}
+            transition={{ duration: 0.22, ease: [0.2, 0, 0, 1] }}
             onClick={handleFinish}
-            className="absolute inset-0 bg-[#0A2A5E]/60 backdrop-blur-xs"
+            className="absolute inset-0 bg-[#040D1E]/70 backdrop-blur-xs"
           />
 
-          {/* Material 3 Expressive Surface / Modal Container */}
-          <motion.div 
-            initial={{ opacity: 0, scale: 0.92, y: 16 }}
+          {/* Modal Surface */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.94, y: 16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.94, y: 12 }}
-            transition={{ 
-              type: 'spring', 
-              stiffness: 380, 
-              damping: 28 
-            }}
-            className="relative bg-white w-full max-w-2xl rounded-3xl shadow-2xl shadow-[#0A2A5E]/25 border border-[#7FA3D8]/30 overflow-hidden flex flex-col max-h-[92vh] z-10"
+            exit={{ opacity: 0, scale: 0.95, y: 12 }}
+            transition={{ type: 'spring', stiffness: 380, damping: 28 }}
+            className="relative bg-white dark:bg-[#0B1B36] w-full max-w-2xl rounded-3xl shadow-2xl border border-gray-200 dark:border-[#1B335C] overflow-hidden flex flex-col max-h-[92vh] z-10"
             role="dialog"
             aria-modal="true"
           >
             {/* Top Header Bar */}
-            <div className="px-6 py-4 border-b border-gray-100 bg-[#F0F8FF]/50 flex items-center justify-between">
+            <div className="px-6 py-4 border-b border-gray-100 dark:border-[#1B335C] bg-[#F0F8FF]/60 dark:bg-[#08152B] flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <motion.span 
-                  whileHover={{ scale: 1.08, rotate: 5 }}
-                  transition={{ type: 'spring', stiffness: 400, damping: 18 }}
-                  className="p-1.5 bg-white rounded-lg border border-gray-200 text-[#006AC1] shadow-xs flex items-center justify-center cursor-default"
-                >
-                  <BookOpen size={16} className="text-[#00B2FF]" />
-                </motion.span>
+                <div className="p-1.5 bg-white dark:bg-[#0F2A4F] rounded-lg border border-gray-200 dark:border-[#1E4478] text-[#006AC1] dark:text-[#38B6FF] flex items-center justify-center">
+                  <BookOpen size={16} />
+                </div>
                 <div>
-                  <span className="text-[10px] sm:text-[11px] font-extrabold text-[#006AC1] uppercase tracking-wider block">
+                  <span className="text-[11px] font-bold text-[#006AC1] dark:text-[#38B6FF] block">
                     Internal Operations Tour
                   </span>
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-gray-500">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-gray-500 dark:text-slate-400 tabular-nums">
                     <span>Step</span>
                     <AnimatePresence mode="wait" initial={false}>
                       <motion.span
@@ -381,8 +356,8 @@ export function TourGuideModal({ isOpen, onClose, onSelectTab, initialTab, isFir
                         initial={{ opacity: 0, y: direction > 0 ? 6 : -6 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: direction > 0 ? -6 : 6 }}
-                        transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
-                        className="text-[#0A2A5E] font-black"
+                        transition={{ duration: 0.16, ease: [0.2, 0, 0, 1] }}
+                        className="text-[#0A2A5E] dark:text-white font-black"
                       >
                         {currentStepIndex + 1}
                       </motion.span>
@@ -394,20 +369,22 @@ export function TourGuideModal({ isOpen, onClose, onSelectTab, initialTab, isFir
 
               <div className="flex items-center gap-1.5 sm:gap-2">
                 <motion.button
-                  whileHover={{ scale: 1.04 }}
+                  type="button"
+                  whileHover={{ scale: 1.03 }}
                   whileTap={{ scale: 0.95 }}
-                  transition={{ type: 'spring', stiffness: 400, damping: 20 }}
+                  transition={{ type: 'spring', stiffness: 420, damping: 24 }}
                   onClick={handleFinish}
-                  className="text-xs font-semibold text-gray-400 hover:text-gray-700 px-2.5 py-1 rounded-lg hover:bg-gray-100/80 transition-colors cursor-pointer"
+                  className="text-xs font-semibold text-gray-500 dark:text-slate-400 hover:text-gray-800 dark:hover:text-white px-2.5 py-1 rounded-lg hover:bg-gray-100/80 dark:hover:bg-white/5 transition-colors cursor-pointer"
                 >
                   Skip Tour
                 </motion.button>
                 <motion.button
-                  whileHover={{ scale: 1.1, rotate: 90 }}
-                  whileTap={{ scale: 0.9 }}
-                  transition={{ type: 'spring', stiffness: 400, damping: 22 }}
+                  type="button"
+                  whileHover={{ scale: 1.08, rotate: 90 }}
+                  whileTap={{ scale: 0.92 }}
+                  transition={{ type: 'spring', stiffness: 420, damping: 24 }}
                   onClick={handleFinish}
-                  className="p-1.5 text-gray-400 hover:text-[#0A2A5E] hover:bg-gray-100 rounded-full transition-colors cursor-pointer"
+                  className="p-1.5 text-gray-400 hover:text-[#0A2A5E] dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/5 rounded-full transition-colors cursor-pointer"
                   aria-label="Close tour"
                 >
                   <X size={18} />
@@ -415,17 +392,17 @@ export function TourGuideModal({ isOpen, onClose, onSelectTab, initialTab, isFir
               </div>
             </div>
 
-            {/* Expressive Linear Progress Indicator with Spring Physics */}
-            <div className="w-full bg-gray-100 h-1.5 overflow-hidden">
-              <motion.div 
+            {/* Linear Progress Indicator */}
+            <div className="w-full bg-gray-100 dark:bg-[#14294A] h-1.5 overflow-hidden">
+              <motion.div
                 className="bg-gradient-to-r from-[#00B2FF] via-[#0088E0] to-[#006AC1] h-1.5 rounded-r-full"
                 initial={false}
                 animate={{ width: `${((currentStepIndex + 1) / TOUR_STEPS.length) * 100}%` }}
-                transition={{ type: 'spring', stiffness: 220, damping: 26 }}
+                transition={{ type: 'spring', stiffness: 240, damping: 28 }}
               />
             </div>
 
-            {/* Step Body Animated Container */}
+            {/* Step Body */}
             <div className="relative p-6 sm:p-8 overflow-y-auto flex-1 min-h-[340px]">
               <AnimatePresence custom={direction} mode="wait" initial={false}>
                 <motion.div
@@ -439,61 +416,46 @@ export function TourGuideModal({ isOpen, onClose, onSelectTab, initialTab, isFir
                 >
                   {/* Step Header */}
                   <div className="flex items-start gap-4">
-                    <motion.div 
-                      initial={{ scale: 0.8, rotate: direction > 0 ? 8 : -8 }}
-                      animate={{ scale: 1, rotate: 0 }}
-                      transition={{ type: 'spring', stiffness: 400, damping: 22 }}
-                      className="p-3.5 bg-gradient-to-br from-[#00B2FF]/15 to-[#006AC1]/15 text-[#006AC1] rounded-2xl border border-[#00B2FF]/30 shrink-0 shadow-xs"
+                    <motion.div
+                      initial={{ scale: 0.85 }}
+                      animate={{ scale: 1 }}
+                      transition={{ type: 'spring', stiffness: 420, damping: 24 }}
+                      className="p-3.5 bg-[#F0F8FF] dark:bg-[#0F2A4F] text-[#006AC1] dark:text-[#38B6FF] rounded-2xl border border-[#00B2FF]/30 dark:border-[#1E4478] shrink-0"
                     >
-                      <StepIcon size={24} className="text-[#006AC1]" />
+                      <StepIcon size={24} />
                     </motion.div>
-                    
+
                     <div className="space-y-1">
-                      <motion.span 
-                        initial={{ opacity: 0, x: -8 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: 0.05, duration: 0.25, ease: [0.2, 0, 0, 1] }}
-                        className={`inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${currentStep.badgeColor}`}
-                      >
+                      <span className={`block text-xs font-bold ${currentStep.categoryColor}`}>
                         {currentStep.category}
-                      </motion.span>
-                      <motion.h2 
-                        initial={{ opacity: 0, y: 6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.08, duration: 0.28, ease: [0.2, 0, 0, 1] }}
-                        className="text-lg sm:text-xl font-black text-[#0A2A5E] tracking-tight font-display"
-                      >
+                      </span>
+                      <h2 className="text-lg sm:text-xl font-black text-[#0A2A5E] dark:text-white tracking-tight font-display">
                         {currentStep.title}
-                      </motion.h2>
-                      <motion.p 
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ delay: 0.12, duration: 0.3 }}
-                        className="text-xs sm:text-sm text-gray-600 font-medium leading-relaxed"
-                      >
+                      </h2>
+                      <p className="text-xs sm:text-sm text-gray-600 dark:text-slate-300 font-medium leading-relaxed">
                         {currentStep.summary}
-                      </motion.p>
+                      </p>
                     </div>
                   </div>
 
-                  {/* Detailed Points Cascading with Expressive Motion */}
-                  <div className="space-y-3 pt-2 border-t border-gray-100">
+                  {/* Detailed Points */}
+                  <div className="space-y-3 pt-2 border-t border-gray-100 dark:border-[#1B335C]">
                     {currentStep.points.map((pt, idx) => (
-                      <motion.div 
-                        key={idx} 
+                      <motion.div
+                        key={idx}
                         variants={pointVariants}
-                        whileHover={{ scale: 1.012, y: -1 }}
-                        transition={{ type: 'spring', stiffness: 450, damping: 25 }}
-                        className="bg-gray-50/90 p-3.5 sm:p-4 rounded-2xl border border-gray-100 flex items-start gap-3 hover:bg-gray-50 hover:border-gray-200 transition-colors shadow-2xs"
+                        whileHover={{ x: 2 }}
+                        transition={{ type: 'spring', stiffness: 450, damping: 28 }}
+                        className="bg-gray-50/90 dark:bg-[#08152B] p-3.5 sm:p-4 rounded-2xl border border-gray-100 dark:border-[#1B335C] flex items-start gap-3"
                       >
-                        <div className="p-1 bg-white rounded-full border border-gray-200 text-emerald-600 shrink-0 mt-0.5 shadow-xs">
+                        <div className="p-1 bg-white dark:bg-[#0B1B36] rounded-full border border-gray-200 dark:border-[#1E4478] text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5">
                           <CheckCircle2 size={13} />
                         </div>
                         <div className="space-y-0.5">
-                          <h3 className="text-xs sm:text-sm font-bold text-[#0A2A5E]">
+                          <h3 className="text-xs sm:text-sm font-bold text-[#0A2A5E] dark:text-slate-100">
                             {pt.heading}
                           </h3>
-                          <p className="text-xs text-gray-600 leading-relaxed font-normal">
+                          <p className="text-xs text-gray-600 dark:text-slate-300 leading-relaxed font-normal">
                             {pt.description}
                           </p>
                         </div>
@@ -501,31 +463,37 @@ export function TourGuideModal({ isOpen, onClose, onSelectTab, initialTab, isFir
                     ))}
                   </div>
 
-                  {/* Example Box (Optional) */}
+                  {/* Optional Tip Box */}
                   {currentStep.exampleBox && (
-                    <motion.div 
-                      initial={{ opacity: 0, scale: 0.96, y: 8 }}
-                      animate={{ opacity: 1, scale: 1, y: 0 }}
-                      transition={{ delay: 0.18, type: 'spring', stiffness: 350, damping: 25 }}
-                      whileHover={{ scale: 1.01 }}
-                      className="bg-[#F0F8FF] p-4 rounded-2xl border border-[#7FA3D8]/30 flex items-start gap-3 shadow-2xs"
+                    <motion.div
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.12, type: 'spring', stiffness: 360, damping: 26 }}
+                      className="bg-[#F0F8FF] dark:bg-[#0F2A4F]/70 p-4 rounded-2xl border border-[#7FA3D8]/30 dark:border-[#1E4478] flex items-start gap-3"
                     >
-                      <Sparkles size={16} className="text-[#00B2FF] shrink-0 mt-0.5 animate-pulse" />
+                      <motion.div
+                        animate={{ opacity: [0.65, 1, 0.65] }}
+                        transition={{ repeat: Infinity, duration: 2.2, ease: 'easeInOut' }}
+                        className="shrink-0 mt-0.5"
+                      >
+                        <Sparkles size={16} className="text-[#00B2FF]" />
+                      </motion.div>
                       <div className="text-xs">
-                        <span className="font-bold text-[#006AC1] block">{currentStep.exampleBox.title}</span>
-                        <p className="text-gray-600 font-medium mt-0.5">{currentStep.exampleBox.content}</p>
+                        <span className="font-bold text-[#006AC1] dark:text-[#38B6FF] block">
+                          {currentStep.exampleBox.title}
+                        </span>
+                        <p className="text-gray-600 dark:text-slate-300 font-medium mt-0.5 tabular-nums">
+                          {currentStep.exampleBox.content}
+                        </p>
                       </div>
                     </motion.div>
                   )}
-
                 </motion.div>
               </AnimatePresence>
             </div>
 
             {/* Step Dots & Footer Controls */}
-            <div className="px-6 py-4 bg-gray-50/90 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-4">
-              
-              {/* Expressive Morphing Step Indicators (Liquid Pills) */}
+            <div className="px-6 py-4 bg-gray-50/90 dark:bg-[#08152B] border-t border-gray-100 dark:border-[#1B335C] flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="flex items-center gap-1.5">
                 <LayoutGroup id="tour-step-indicators">
                   {TOUR_STEPS.map((step, idx) => {
@@ -535,6 +503,7 @@ export function TourGuideModal({ isOpen, onClose, onSelectTab, initialTab, isFir
                     return (
                       <motion.button
                         key={idx}
+                        type="button"
                         onClick={() => handleJumpToStep(idx)}
                         aria-label={`Go to step ${idx + 1}: ${step.title}`}
                         whileHover={{ scale: 1.2 }}
@@ -543,17 +512,17 @@ export function TourGuideModal({ isOpen, onClose, onSelectTab, initialTab, isFir
                         className="relative h-6 flex items-center justify-center p-1 rounded-full cursor-pointer group"
                       >
                         {isActive ? (
-                          <motion.div 
+                          <motion.div
                             layoutId="activePillIndicator"
-                            className="w-7 h-2.5 bg-gradient-to-r from-[#00B2FF] to-[#006AC1] rounded-full shadow-xs shadow-[#00B2FF]/40"
+                            className="w-7 h-2.5 bg-gradient-to-r from-[#00B2FF] to-[#006AC1] rounded-full"
                             transition={{ type: 'spring', stiffness: 420, damping: 30 }}
                           />
                         ) : (
-                          <div 
-                            className={`h-2 rounded-full transition-all duration-200 ${
-                              isPassed 
-                                ? 'w-2 bg-[#7FA3D8]/70 group-hover:bg-[#00B2FF]' 
-                                : 'w-2 bg-gray-300 group-hover:bg-gray-400'
+                          <div
+                            className={`h-2 w-2 rounded-full transition-colors ${
+                              isPassed
+                                ? 'bg-[#7FA3D8]/70 group-hover:bg-[#00B2FF]'
+                                : 'bg-gray-300 dark:bg-slate-600 group-hover:bg-gray-400 dark:group-hover:bg-slate-400'
                             }`}
                           />
                         )}
@@ -563,35 +532,36 @@ export function TourGuideModal({ isOpen, onClose, onSelectTab, initialTab, isFir
                 </LayoutGroup>
               </div>
 
-              {/* Expressive Prev / Next Buttons */}
               <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end">
                 <AnimatePresence>
                   {!isFirst && (
                     <motion.button
-                      initial={{ opacity: 0, scale: 0.88, x: 10 }}
+                      type="button"
+                      initial={{ opacity: 0, scale: 0.9, x: 8 }}
                       animate={{ opacity: 1, scale: 1, x: 0 }}
-                      exit={{ opacity: 0, scale: 0.88, x: 10 }}
+                      exit={{ opacity: 0, scale: 0.9, x: 8 }}
                       whileHover={{ scale: 1.03, x: -2 }}
                       whileTap={{ scale: 0.95 }}
                       transition={{ type: 'spring', stiffness: 450, damping: 25 }}
                       onClick={handlePrev}
-                      className="px-4 py-2.5 bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 text-xs font-bold rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                      className="px-4 py-2.5 bg-white dark:bg-[#0B1B36] border border-gray-200 dark:border-[#1B335C] hover:bg-gray-50 dark:hover:bg-[#10264B] text-gray-700 dark:text-slate-200 text-xs font-bold rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
                     >
-                      <ChevronLeft size={16} className="text-gray-500 transition-transform group-hover:-translate-x-0.5" />
+                      <ChevronLeft size={16} />
                       <span>Back</span>
                     </motion.button>
                   )}
                 </AnimatePresence>
 
                 <motion.button
+                  type="button"
                   whileHover={{ scale: 1.03, y: -1 }}
-                  whileTap={{ scale: 0.95, y: 1 }}
+                  whileTap={{ scale: 0.95 }}
                   transition={{ type: 'spring', stiffness: 450, damping: 25 }}
                   onClick={handleNext}
-                  className={`px-5 py-2.5 text-white text-xs font-black uppercase tracking-wider rounded-xl shadow-md transition-colors flex items-center gap-2 cursor-pointer ml-auto sm:ml-0 ${
-                    isLast 
-                      ? 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/25' 
-                      : 'bg-[#00B2FF] hover:bg-[#009ee0] shadow-[#00B2FF]/25'
+                  className={`px-5 py-2.5 text-white text-xs font-bold rounded-xl shadow-md transition-colors flex items-center gap-2 cursor-pointer ml-auto sm:ml-0 ${
+                    isLast
+                      ? 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/25'
+                      : 'bg-[#006AC1] hover:bg-[#0057A3] shadow-[#006AC1]/25'
                   }`}
                 >
                   <AnimatePresence mode="wait" initial={false}>
@@ -601,7 +571,7 @@ export function TourGuideModal({ isOpen, onClose, onSelectTab, initialTab, isFir
                         initial={{ opacity: 0, y: 4 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -4 }}
-                        transition={{ duration: 0.15 }}
+                        transition={{ duration: 0.14 }}
                         className="flex items-center gap-1.5"
                       >
                         <span>Get Started</span>
@@ -613,7 +583,7 @@ export function TourGuideModal({ isOpen, onClose, onSelectTab, initialTab, isFir
                         initial={{ opacity: 0, y: 4 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -4 }}
-                        transition={{ duration: 0.15 }}
+                        transition={{ duration: 0.14 }}
                         className="flex items-center gap-1.5"
                       >
                         <span>Next Step</span>
@@ -623,14 +593,10 @@ export function TourGuideModal({ isOpen, onClose, onSelectTab, initialTab, isFir
                   </AnimatePresence>
                 </motion.button>
               </div>
-
             </div>
-
           </motion.div>
-
         </div>
       )}
     </AnimatePresence>
   );
 }
-

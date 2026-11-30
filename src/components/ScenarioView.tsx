@@ -411,14 +411,22 @@ export function ScenarioView({
 
   const formatMoney = (val: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(val);
 
+  const filterButtons = [
+    { id: 'all' as const, label: `All (${scenarios.length})`, icon: Layers, activeClass: 'bg-[#001736] dark:bg-[#006AC1] text-white' },
+    { id: 'proration' as const, label: `Proration (${prorationCount})`, icon: RefreshCw, activeClass: 'bg-[#006AC1] text-white' },
+    { id: 'cancellation' as const, label: `Cancellation (${cancellationCount})`, icon: UserX, activeClass: 'bg-amber-700 text-white' },
+    { id: 'active_credit' as const, label: `Active Credit (${activeCreditCount})`, icon: Coins, activeClass: 'bg-emerald-700 text-white' },
+    { id: 'overtime' as const, label: `Overtime (${overtimeCount})`, icon: Clock, activeClass: 'bg-indigo-700 text-white' }
+  ];
+
   return (
     <div className="max-w-5xl mx-auto w-full space-y-6">
       {/* Top Banner with XLSX & CSV Import/Export */}
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3, ease: [0.2, 0, 0, 1] }}
-        className="bg-[#001736] text-white p-6 sm:p-7 rounded-3xl border border-[#123666] shadow-sm flex flex-col lg:flex-row justify-between items-start lg:items-center gap-5 relative"
+        transition={{ duration: 0.28, ease: [0.2, 0, 0, 1] }}
+        className="bg-[#001736] dark:bg-[#091830] text-white p-6 sm:p-7 rounded-3xl border border-[#123666] dark:border-[#1B335C] shadow-sm flex flex-col lg:flex-row justify-between items-start lg:items-center gap-5 relative"
       >
         <div className="space-y-1.5 relative z-10">
           <div className="flex items-center gap-2 text-xs text-sky-300 font-semibold">
@@ -449,19 +457,25 @@ export function ScenarioView({
             ref={fileInputRef}
             onChange={handleImport}
           />
-          <button
+          <motion.button
             type="button"
+            whileHover={{ scale: 1.02, y: -1 }}
+            whileTap={{ scale: 0.96 }}
+            transition={{ type: 'spring', stiffness: 450, damping: 26 }}
             onClick={() => fileInputRef.current?.click()}
             className="flex items-center gap-1.5 px-3.5 py-2.5 bg-white/10 hover:bg-white/15 text-white border border-white/15 rounded-xl text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
             title="Import scenarios from Excel (.xlsx) or CSV"
           >
             <Upload size={14} />
             <span>Import (.xlsx / .csv)</span>
-          </button>
+          </motion.button>
 
           <div className="relative" ref={exportDropdownRef}>
-            <button
+            <motion.button
               type="button"
+              whileHover={{ scale: 1.02, y: -1 }}
+              whileTap={{ scale: 0.96 }}
+              transition={{ type: 'spring', stiffness: 450, damping: 26 }}
               onClick={() => setIsExportMenuOpen(prev => !prev)}
               className="flex items-center gap-1.5 px-4 py-2.5 bg-white text-[#001736] hover:bg-sky-50 rounded-xl text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
               title="Export scenarios as XLSX or CSV"
@@ -470,55 +484,65 @@ export function ScenarioView({
             >
               <Download size={14} className="text-[#006AC1]" />
               <span>Export</span>
-              <ChevronDown size={14} className={`text-gray-500 transition-transform duration-150 ${isExportMenuOpen ? 'rotate-180' : ''}`} />
-            </button>
+              <motion.span
+                animate={{ rotate: isExportMenuOpen ? 180 : 0 }}
+                transition={{ type: 'spring', stiffness: 400, damping: 26 }}
+                className="inline-flex"
+              >
+                <ChevronDown size={14} className="text-gray-500" />
+              </motion.span>
+            </motion.button>
 
             <AnimatePresence>
               {isExportMenuOpen && (
                 <motion.div
-                  initial={{ opacity: 0, scale: 0.96, y: 4 }}
+                  initial={{ opacity: 0, scale: 0.95, y: 6 }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.96, y: 4 }}
-                  transition={{ duration: 0.14, ease: [0.2, 0, 0, 1] }}
-                  className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-gray-200 p-1.5 z-50"
+                  exit={{ opacity: 0, scale: 0.95, y: 4 }}
+                  transition={{ type: 'spring', stiffness: 450, damping: 30 }}
+                  className="absolute right-0 mt-2 w-56 bg-white dark:bg-[#0B1B36] rounded-2xl shadow-xl border border-gray-200 dark:border-[#1B335C] p-1.5 z-50"
                 >
-                  <div className="px-3 py-1.5 text-[11px] font-bold text-gray-400">
+                  <div className="px-3 py-1.5 text-[11px] font-bold text-gray-400 dark:text-slate-500">
                     Export format
                   </div>
 
-                  <button
+                  <motion.button
                     type="button"
+                    whileHover={{ x: 2 }}
+                    whileTap={{ scale: 0.98 }}
                     onClick={() => {
                       handleExportXLSX();
                       setIsExportMenuOpen(false);
                     }}
-                    className="w-full px-3 py-2.5 flex items-center gap-2.5 text-left rounded-xl text-xs font-bold text-[#0A2A5E] hover:bg-emerald-50 transition-colors cursor-pointer"
+                    className="w-full px-3 py-2.5 flex items-center gap-2.5 text-left rounded-xl text-xs font-bold text-[#0A2A5E] dark:text-slate-100 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-colors cursor-pointer"
                   >
-                    <div className="p-1.5 bg-emerald-100/80 text-emerald-700 rounded-lg shrink-0">
+                    <div className="p-1.5 bg-emerald-100/80 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-400 rounded-lg shrink-0">
                       <FileSpreadsheet size={15} />
                     </div>
                     <div>
-                      <div className="font-bold text-gray-900">Excel Workbook (.xlsx)</div>
-                      <div className="text-[11px] font-normal text-gray-500">Multi-sheet audit workbook</div>
+                      <div className="font-bold text-gray-900 dark:text-white">Excel Workbook (.xlsx)</div>
+                      <div className="text-[11px] font-normal text-gray-500 dark:text-slate-400">Multi-sheet audit workbook</div>
                     </div>
-                  </button>
+                  </motion.button>
 
-                  <button
+                  <motion.button
                     type="button"
+                    whileHover={{ x: 2 }}
+                    whileTap={{ scale: 0.98 }}
                     onClick={() => {
                       handleExportCSV();
                       setIsExportMenuOpen(false);
                     }}
-                    className="w-full px-3 py-2.5 flex items-center gap-2.5 text-left rounded-xl text-xs font-bold text-[#0A2A5E] hover:bg-sky-50 transition-colors cursor-pointer"
+                    className="w-full px-3 py-2.5 flex items-center gap-2.5 text-left rounded-xl text-xs font-bold text-[#0A2A5E] dark:text-slate-100 hover:bg-sky-50 dark:hover:bg-[#0F2A4F] transition-colors cursor-pointer"
                   >
-                    <div className="p-1.5 bg-sky-100/80 text-[#006AC1] rounded-lg shrink-0">
+                    <div className="p-1.5 bg-sky-100/80 dark:bg-[#0F2A4F] text-[#006AC1] dark:text-[#38B6FF] rounded-lg shrink-0">
                       <FileText size={15} />
                     </div>
                     <div>
-                      <div className="font-bold text-gray-900">CSV File (.csv)</div>
-                      <div className="text-[11px] font-normal text-gray-500">Comma-separated table</div>
+                      <div className="font-bold text-gray-900 dark:text-white">CSV File (.csv)</div>
+                      <div className="text-[11px] font-normal text-gray-500 dark:text-slate-400">Comma-separated table</div>
                     </div>
-                  </button>
+                  </motion.button>
                 </motion.div>
               )}
             </AnimatePresence>
@@ -530,263 +554,258 @@ export function ScenarioView({
       <AnimatePresence>
         {importStatus && (
           <motion.div
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.18 }}
-            className="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-2xl text-xs font-semibold flex items-center justify-between"
+            initial={{ opacity: 0, y: -8, scale: 0.99 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.99 }}
+            transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+            className="bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-200 px-4 py-3 rounded-2xl text-xs font-semibold flex items-center justify-between"
           >
             <div className="flex items-center gap-2">
-              <CheckCircle2 size={16} className="text-emerald-600 shrink-0" />
+              <CheckCircle2 size={16} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
               <span>{importStatus}</span>
             </div>
-            <button
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.95 }}
               onClick={() => setImportStatus(null)}
-              className="text-emerald-700 hover:text-emerald-950 text-xs font-bold cursor-pointer"
+              className="text-emerald-700 dark:text-emerald-300 hover:text-emerald-950 dark:hover:text-white text-xs font-bold cursor-pointer"
             >
               Dismiss
-            </button>
+            </motion.button>
           </motion.div>
         )}
       </AnimatePresence>
 
       {/* Filter Tabs & Search Bar */}
-      <div className="bg-white p-4 rounded-2xl border border-gray-200/80 flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-3">
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.25, delay: 0.04, ease: [0.2, 0, 0, 1] }}
+        className="bg-white dark:bg-[#0B1B36] p-4 rounded-2xl border border-gray-200/80 dark:border-[#1B335C] flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-3"
+      >
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0">
-          <button
-            type="button"
-            onClick={() => setActiveFilter('all')}
-            className={`px-3 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
-              activeFilter === 'all'
-                ? 'bg-[#001736] text-white'
-                : 'bg-gray-50 hover:bg-gray-100 text-gray-600 border border-gray-200'
-            }`}
-          >
-            <Layers size={13} />
-            <span className="tabular-nums">All ({scenarios.length})</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveFilter('proration')}
-            className={`px-3 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
-              activeFilter === 'proration'
-                ? 'bg-[#006AC1] text-white'
-                : 'bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200'
-            }`}
-          >
-            <RefreshCw size={13} />
-            <span className="tabular-nums">Proration ({prorationCount})</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveFilter('cancellation')}
-            className={`px-3 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
-              activeFilter === 'cancellation'
-                ? 'bg-amber-700 text-white'
-                : 'bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200'
-            }`}
-          >
-            <UserX size={13} />
-            <span className="tabular-nums">Cancellation ({cancellationCount})</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveFilter('active_credit')}
-            className={`px-3 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
-              activeFilter === 'active_credit'
-                ? 'bg-emerald-700 text-white'
-                : 'bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200'
-            }`}
-          >
-            <Coins size={13} />
-            <span className="tabular-nums">Active Credit ({activeCreditCount})</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveFilter('overtime')}
-            className={`px-3 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
-              activeFilter === 'overtime'
-                ? 'bg-indigo-700 text-white'
-                : 'bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200'
-            }`}
-          >
-            <Clock size={13} />
-            <span className="tabular-nums">Overtime ({overtimeCount})</span>
-          </button>
+          {filterButtons.map((btn) => {
+            const Icon = btn.icon;
+            const active = activeFilter === btn.id;
+            return (
+              <motion.button
+                key={btn.id}
+                type="button"
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.96 }}
+                transition={{ type: 'spring', stiffness: 460, damping: 28 }}
+                onClick={() => setActiveFilter(btn.id)}
+                className={`px-3 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
+                  active
+                    ? btn.activeClass
+                    : 'bg-gray-50 dark:bg-[#08152B] hover:bg-gray-100 dark:hover:bg-[#10264B] text-gray-600 dark:text-slate-300 border border-gray-200 dark:border-[#1B335C]'
+                }`}
+              >
+                <Icon size={13} />
+                <span className="tabular-nums">{btn.label}</span>
+              </motion.button>
+            );
+          })}
         </div>
 
         <div className="relative min-w-[230px]">
-          <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+          <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 dark:text-slate-500" />
           <input
             type="text"
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
             placeholder="Search scenarios or clients..."
-            className="w-full pl-9 pr-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs font-medium text-[#0A2A5E] focus:bg-white focus:border-[#00B2FF] focus:ring-2 focus:ring-[#00B2FF]/20 outline-none transition-all"
+            className="w-full pl-9 pr-3 py-2 bg-gray-50 dark:bg-[#08152B] border border-gray-200 dark:border-[#1F3A68] rounded-xl text-xs font-medium text-[#0A2A5E] dark:text-slate-100 placeholder:text-gray-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-[#0D2142] focus:border-[#00B2FF] focus:ring-2 focus:ring-[#00B2FF]/20 outline-none transition-colors"
           />
         </div>
-      </div>
+      </motion.div>
 
       {/* Scenarios Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {filteredScenarios.map((s) => {
-          const isCancel = s.mode === 'cancellation';
-          const isProration = s.mode === 'proration';
-          const isActiveCredit = s.mode === 'active_credit';
-          const isOvertime = s.mode === 'overtime';
-          const isLoaded = loadedId === s.id;
-          const isPrimary = s.id === 'PRO-01' || s.id === 'CAN-01' || s.id === 'ACT-01' || s.id === 'OT-01';
+      <motion.div layout className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <AnimatePresence mode="popLayout">
+          {filteredScenarios.map((s, idx) => {
+            const isCancel = s.mode === 'cancellation';
+            const isProration = s.mode === 'proration';
+            const isActiveCredit = s.mode === 'active_credit';
+            const isOvertime = s.mode === 'overtime';
+            const isLoaded = loadedId === s.id;
+            const isPrimary = s.id === 'PRO-01' || s.id === 'CAN-01' || s.id === 'ACT-01' || s.id === 'OT-01';
 
-          const categoryColor = isCancel
-            ? 'text-amber-700'
-            : isActiveCredit
-              ? 'text-emerald-700'
-              : isOvertime
-                ? 'text-indigo-700'
-                : 'text-[#006AC1]';
+            const categoryColor = isCancel
+              ? 'text-amber-700 dark:text-amber-400'
+              : isActiveCredit
+                ? 'text-emerald-700 dark:text-emerald-400'
+                : isOvertime
+                  ? 'text-indigo-700 dark:text-indigo-400'
+                  : 'text-[#006AC1] dark:text-[#38B6FF]';
 
-          const showRefundResult =
-            isCancel
-              ? (s.expectedRefund || 0) > 0
-              : isProration
-                ? (s.expectedRefund || 0) > 0 && !(s.expectedPayment || 0)
-                : isActiveCredit;
+            const showRefundResult =
+              isCancel
+                ? (s.expectedRefund || 0) > 0
+                : isProration
+                  ? (s.expectedRefund || 0) > 0 && !(s.expectedPayment || 0)
+                  : isActiveCredit;
 
-          return (
-            <div
-              key={s.id}
-              className={`bg-white rounded-2xl p-6 border transition-colors flex flex-col justify-between ${
-                s.isCustom
-                  ? 'border-[#00B2FF]/45'
-                  : isPrimary
-                    ? 'border-[#006AC1]/30'
-                    : 'border-gray-200/80'
-              }`}
-            >
-              <div className="space-y-3">
-                {/* Clean Unboxed Metadata Row */}
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center flex-wrap gap-1.5 text-xs">
-                    <span className="font-mono font-bold text-gray-500">{s.id}</span>
-                    <span className="text-gray-300" aria-hidden="true">·</span>
-                    <span className={`font-bold ${categoryColor}`}>{s.category}</span>
-                    {isPrimary && (
-                      <>
-                        <span className="text-gray-300" aria-hidden="true">·</span>
-                        <span className="text-gray-500 font-semibold">Primary Benchmark</span>
-                      </>
-                    )}
+            return (
+              <motion.div
+                key={s.id}
+                layout
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.96 }}
+                transition={{
+                  duration: 0.24,
+                  delay: Math.min(idx * 0.03, 0.2),
+                  ease: [0.2, 0, 0, 1]
+                }}
+                whileHover={{ y: -2 }}
+                className={`bg-white dark:bg-[#0B1B36] rounded-2xl p-6 border transition-colors flex flex-col justify-between ${
+                  s.isCustom
+                    ? 'border-[#00B2FF]/50 dark:border-[#00B2FF]/45'
+                    : isPrimary
+                      ? 'border-[#006AC1]/30 dark:border-[#245394]'
+                      : 'border-gray-200/80 dark:border-[#1B335C]'
+                }`}
+              >
+                <div className="space-y-3">
+                  {/* Clean Unboxed Metadata Row */}
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center flex-wrap gap-1.5 text-xs">
+                      <span className="font-mono font-bold text-gray-500 dark:text-slate-400">{s.id}</span>
+                      <span className="text-gray-300 dark:text-slate-600" aria-hidden="true">·</span>
+                      <span className={`font-bold ${categoryColor}`}>{s.category}</span>
+                      {isPrimary && (
+                        <>
+                          <span className="text-gray-300 dark:text-slate-600" aria-hidden="true">·</span>
+                          <span className="text-gray-500 dark:text-slate-400 font-semibold">Primary Benchmark</span>
+                        </>
+                      )}
+                      {s.isCustom && (
+                        <>
+                          <span className="text-gray-300 dark:text-slate-600" aria-hidden="true">·</span>
+                          <span className="text-[#006AC1] dark:text-[#38B6FF] font-semibold">Saved Custom</span>
+                        </>
+                      )}
+                    </div>
+
                     {s.isCustom && (
-                      <>
-                        <span className="text-gray-300" aria-hidden="true">·</span>
-                        <span className="text-[#006AC1] font-semibold">Saved Custom</span>
-                      </>
+                      <motion.button
+                        type="button"
+                        whileHover={{ scale: 1.08 }}
+                        whileTap={{ scale: 0.9 }}
+                        onClick={() => onDeleteCustomScenario(s.id)}
+                        className="p-1.5 rounded-lg text-gray-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors cursor-pointer"
+                        title="Delete saved scenario"
+                        aria-label={`Delete scenario ${s.name}`}
+                      >
+                        <Trash2 size={14} />
+                      </motion.button>
                     )}
                   </div>
 
-                  {s.isCustom && (
-                    <button
-                      type="button"
-                      onClick={() => onDeleteCustomScenario(s.id)}
-                      className="p-1.5 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
-                      title="Delete saved scenario"
-                      aria-label={`Delete scenario ${s.name}`}
-                    >
-                      <Trash2 size={14} />
-                    </button>
+                  <h3 className="text-base font-bold text-[#0A2A5E] dark:text-white leading-snug font-display">
+                    {s.name}
+                  </h3>
+
+                  {s.description && (
+                    <p className="text-xs text-gray-600 dark:text-slate-300 leading-relaxed">
+                      {s.description}
+                    </p>
                   )}
-                </div>
 
-                <h3 className="text-base font-bold text-[#0A2A5E] leading-snug font-display">
-                  {s.name}
-                </h3>
+                  {/* Key Metrics Hairline Row */}
+                  <div className="grid grid-cols-2 gap-4 pt-3 border-t border-gray-100 dark:border-[#1B335C]">
+                    <div>
+                      <span className="text-[11px] font-semibold text-gray-400 dark:text-slate-500 block">Expected Result</span>
+                      <span
+                        className={`text-sm font-bold block mt-0.5 font-display tabular-nums ${
+                          showRefundResult
+                            ? 'text-emerald-700 dark:text-emerald-400'
+                            : 'text-[#006AC1] dark:text-[#38B6FF]'
+                        }`}
+                      >
+                        {isCancel &&
+                          ((s.expectedRefund || 0) > 0
+                            ? `${formatMoney(s.expectedRefund || 0)} Refund`
+                            : `${formatMoney(s.expectedPayment || 0)} Balance Due`)}
+                        {isProration &&
+                          ((s.expectedRefund || 0) > 0 && !(s.expectedPayment || 0)
+                            ? `${formatMoney(s.expectedRefund || 0)} Credit`
+                            : `${formatMoney(s.expectedPayment || 0)} Adjustment`)}
+                        {isActiveCredit && `${formatMoney(s.expectedRefund || 0)} Credit`}
+                        {isOvertime && `${formatMoney(s.expectedPayment || 0)} OT Due`}
+                      </span>
+                    </div>
 
-                {s.description && (
-                  <p className="text-xs text-gray-600 leading-relaxed">
-                    {s.description}
-                  </p>
-                )}
-
-                {/* Key Metrics Hairline Row */}
-                <div className="grid grid-cols-2 gap-4 pt-3 border-t border-gray-100">
-                  <div>
-                    <span className="text-[11px] font-semibold text-gray-400 block">Expected Result</span>
-                    <span
-                      className={`text-sm font-bold block mt-0.5 font-display tabular-nums ${
-                        showRefundResult ? 'text-emerald-700' : 'text-[#006AC1]'
-                      }`}
-                    >
-                      {isCancel &&
-                        ((s.expectedRefund || 0) > 0
-                          ? `${formatMoney(s.expectedRefund || 0)} Refund`
-                          : `${formatMoney(s.expectedPayment || 0)} Balance Due`)}
-                      {isProration &&
-                        ((s.expectedRefund || 0) > 0 && !(s.expectedPayment || 0)
-                          ? `${formatMoney(s.expectedRefund || 0)} Credit`
-                          : `${formatMoney(s.expectedPayment || 0)} Adjustment`)}
-                      {isActiveCredit && `${formatMoney(s.expectedRefund || 0)} Credit`}
-                      {isOvertime && `${formatMoney(s.expectedPayment || 0)} OT Due`}
-                    </span>
-                  </div>
-
-                  <div>
-                    <span className="text-[11px] font-semibold text-gray-400 block">Basis &amp; Cycle</span>
-                    <span className="text-xs font-bold text-gray-700 block mt-0.5 tabular-nums">
-                      {s.inputs.workingDaysInCycle || 20} working days · {s.inputs.billingCycleDays || 28}d cycle
-                    </span>
+                    <div>
+                      <span className="text-[11px] font-semibold text-gray-400 dark:text-slate-500 block">Basis &amp; Cycle</span>
+                      <span className="text-xs font-bold text-gray-700 dark:text-slate-200 block mt-0.5 tabular-nums">
+                        {s.inputs.workingDaysInCycle || 20} working days · {s.inputs.billingCycleDays || 28}d cycle
+                      </span>
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              {/* Footer Action */}
-              <div className="pt-4 mt-4 border-t border-gray-100 flex items-center justify-between gap-3">
-                <span className="text-xs font-medium text-gray-500 truncate">
-                  Client: <strong className="text-[#0A2A5E]">{s.inputs.clientName}</strong>
-                </span>
+                {/* Footer Action */}
+                <div className="pt-4 mt-4 border-t border-gray-100 dark:border-[#1B335C] flex items-center justify-between gap-3">
+                  <span className="text-xs font-medium text-gray-500 dark:text-slate-400 truncate">
+                    Client: <strong className="text-[#0A2A5E] dark:text-slate-100">{s.inputs.clientName}</strong>
+                  </span>
 
-                <button
-                  type="button"
-                  onClick={() => handleLoad(s)}
-                  className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                    isLoaded
-                      ? 'bg-emerald-600 text-white'
-                      : isPrimary || s.isCustom
-                        ? 'bg-[#006AC1] hover:bg-[#0057A3] text-white'
-                        : 'bg-[#001736] hover:bg-[#0A2A5E] text-white'
-                  }`}
-                >
-                  {isLoaded ? <Check size={13} /> : <Play size={13} />}
-                  <span>{isLoaded ? 'Loaded' : 'Load Scenario'}</span>
-                </button>
-              </div>
-            </div>
-          );
-        })}
-      </div>
+                  <motion.button
+                    type="button"
+                    whileHover={{ scale: 1.03 }}
+                    whileTap={{ scale: 0.95 }}
+                    transition={{ type: 'spring', stiffness: 450, damping: 26 }}
+                    onClick={() => handleLoad(s)}
+                    className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                      isLoaded
+                        ? 'bg-emerald-600 text-white'
+                        : isPrimary || s.isCustom
+                          ? 'bg-[#006AC1] hover:bg-[#0057A3] text-white'
+                          : 'bg-[#001736] dark:bg-[#142D57] hover:bg-[#0A2A5E] dark:hover:bg-[#1C3D75] text-white'
+                    }`}
+                  >
+                    {isLoaded ? <Check size={13} /> : <Play size={13} />}
+                    <span>{isLoaded ? 'Loaded' : 'Load Scenario'}</span>
+                  </motion.button>
+                </div>
+              </motion.div>
+            );
+          })}
+        </AnimatePresence>
+      </motion.div>
 
-      {filteredScenarios.length === 0 && (
-        <div className="bg-white rounded-2xl p-10 text-center border border-gray-200">
-          <p className="text-sm font-semibold text-gray-500">No scenarios matched "{searchQuery}".</p>
-          <button
-            type="button"
-            onClick={() => { setSearchQuery(''); setActiveFilter('all'); }}
-            className="mt-3 px-4 py-2 bg-[#F0F8FF] text-[#006AC1] text-xs font-bold rounded-xl border border-[#7FA3D8]/30 cursor-pointer"
+      <AnimatePresence>
+        {filteredScenarios.length === 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="bg-white dark:bg-[#0B1B36] rounded-2xl p-10 text-center border border-gray-200 dark:border-[#1B335C]"
           >
-            Clear Filters
-          </button>
-        </div>
-      )}
+            <p className="text-sm font-semibold text-gray-500 dark:text-slate-400">
+              No scenarios matched "{searchQuery}".
+            </p>
+            <motion.button
+              type="button"
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.96 }}
+              onClick={() => { setSearchQuery(''); setActiveFilter('all'); }}
+              className="mt-3 px-4 py-2 bg-[#F0F8FF] dark:bg-[#0F2A4F] text-[#006AC1] dark:text-[#38B6FF] text-xs font-bold rounded-xl border border-[#7FA3D8]/30 dark:border-[#1E4478] cursor-pointer"
+            >
+              Clear Filters
+            </motion.button>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Bottom Information Note */}
-      <div className="bg-white p-4 rounded-2xl border border-gray-200/80 flex items-center gap-3 text-xs text-gray-500">
-        <Info size={16} className="text-[#006AC1] shrink-0" />
+      <div className="bg-white dark:bg-[#0B1B36] p-4 rounded-2xl border border-gray-200/80 dark:border-[#1B335C] flex items-center gap-3 text-xs text-gray-500 dark:text-slate-400">
+        <Info size={16} className="text-[#006AC1] dark:text-[#38B6FF] shrink-0" />
         <p>
-          <strong>Spreadsheet Integration:</strong> Export multi-sheet Excel workbooks (.xlsx) or CSV files, or import your own custom scenarios. Scenarios saved from the Calculator are stored in this browser.
+          <strong className="text-[#0A2A5E] dark:text-slate-200">Spreadsheet Integration:</strong> Export multi-sheet Excel workbooks (.xlsx) or CSV files, or import your own custom scenarios. Scenarios saved from the Calculator are stored in this browser.
         </p>
       </div>
     </div>

@@ -14,8 +14,18 @@
     <meta property="og:description" content="Internal financial engine to calculate contract cancellations, retainer prorations, client refunds, and billable overtime with client message previews and spreadsheet exports." />
     <meta property="og:url" content="https://proximity-adjust-beta.webvi.be" />
     <meta property="og:type" content="website" />
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('proximity_theme_mode') || 'auto';
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var isDark = stored === 'dark' || (stored === 'auto' && prefersDark);
+          document.documentElement.classList.toggle('dark', isDark);
+        } catch (e) {}
+      })();
+    </script>
   </head>
-  <body class="font-sans antialiased bg-[#F8F9FA] text-[#0A2A5E] selection:bg-[#00B2FF]/20">
+  <body class="font-sans antialiased bg-[#F8F9FA] dark:bg-[#061124] text-[#0A2A5E] dark:text-slate-100 selection:bg-[#00B2FF]/20">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

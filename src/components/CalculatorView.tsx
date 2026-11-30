@@ -15,7 +15,6 @@ import {
   FileSpreadsheet,
   Coins,
   ChevronDown,
-  ChevronUp,
   RotateCcw,
   BookmarkPlus,
   AlertTriangle,
@@ -39,6 +38,12 @@ interface CalculatorViewProps {
   onSaveScenario: (scenario: Scenario) => void;
 }
 
+const INPUT_CLASS =
+  'w-full px-3.5 py-2.5 bg-gray-50 dark:bg-[#08152B] border border-gray-200 dark:border-[#1F3A68] rounded-xl text-xs font-semibold text-[#0A2A5E] dark:text-slate-100 placeholder:text-gray-400 dark:placeholder:text-slate-500 focus:ring-2 focus:ring-[#00B2FF]/40 focus:border-[#00B2FF] focus:bg-white dark:focus:bg-[#0D2142] outline-none transition-colors';
+
+const MONEY_INPUT_CLASS =
+  'w-full pl-7 pr-3 py-2.5 bg-gray-50 dark:bg-[#08152B] border border-gray-200 dark:border-[#1F3A68] rounded-xl text-xs font-semibold text-[#0A2A5E] dark:text-slate-100 placeholder:text-gray-400 dark:placeholder:text-slate-500 tabular-nums focus:ring-2 focus:ring-[#00B2FF]/40 focus:border-[#00B2FF] focus:bg-white dark:focus:bg-[#0D2142] outline-none transition-colors';
+
 export function CalculatorView({
   mode,
   setMode,
@@ -58,7 +63,6 @@ export function CalculatorView({
   const [isMessagePreviewOpen, setIsMessagePreviewOpen] = useState(true);
   const [customMessageDraft, setCustomMessageDraft] = useState<string | null>(null);
 
-  // Reset manual draft overrides whenever inputs or mode change so preview stays accurate
   useEffect(() => {
     setCustomMessageDraft(null);
   }, [mode, cancellation, proration, activeCredit, overtime]);
@@ -87,7 +91,6 @@ export function CalculatorView({
   const formatMoney = (val: number) =>
     new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(val);
 
-  // Dynamic cycle days & working days base based on active mode
   let cycleDays: 28 | 30 = 28;
   let workingDaysBase = 20;
 
@@ -105,7 +108,6 @@ export function CalculatorView({
     workingDaysBase = overtime.workingDaysInCycle || (cycleDays === 28 ? 20 : 22);
   }
 
-  // Proration direction (avoids hardcoded "part-time / full-time" assumptions)
   const isUpgrade = proration.newPlanRate > proration.currentPlanRate;
   const isDowngrade = proration.newPlanRate < proration.currentPlanRate;
   const prorationDirectionLabel = isUpgrade ? 'Plan Upgrade' : isDowngrade ? 'Plan Downgrade' : 'Plan Adjustment';
@@ -191,7 +193,6 @@ export function CalculatorView({
     activeCreditResult.grossCredit
   ]);
 
-  // Active client name
   const currentClientName =
     mode === 'cancellation'
       ? cancellation.clientName
@@ -228,7 +229,6 @@ export function CalculatorView({
     else handleOvertimeChange('workingDaysInCycle', val);
   };
 
-  // Generate Client Email Breakdown for Preview & 1-Click Copy
   const generatedMessage = useMemo(() => {
     if (mode === 'cancellation') {
       const finalLine =
@@ -398,7 +398,6 @@ This amount will be included on your upcoming billing cycle. Please let us know 
     setTimeout(() => setSavedFeedback(false), 2400);
   };
 
-  // Hero Card Data Computation
   let heroCategory = 'Cancellation Tie-Up';
   let heroHeading = 'Final Client Refund Due';
   let heroAmount = cancelResult.refundToClient;
@@ -456,32 +455,40 @@ This amount will be included on your upcoming billing cycle. Please let us know 
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
       {/* LEFT PANEL: Controls & Input Parameters */}
       <aside className="lg:col-span-5 space-y-6">
-        <div className="bg-white rounded-3xl p-6 sm:p-7 border border-gray-200/80 shadow-xs space-y-6">
-          <div className="border-b border-gray-100 pb-4 flex items-start justify-between gap-3">
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.28, ease: [0.2, 0, 0, 1] }}
+          className="bg-white dark:bg-[#0B1B36] rounded-3xl p-6 sm:p-7 border border-gray-200/80 dark:border-[#1B335C] shadow-xs space-y-6"
+        >
+          <div className="border-b border-gray-100 dark:border-[#1B335C] pb-4 flex items-start justify-between gap-3">
             <div>
-              <p className="text-xs font-semibold text-[#006AC1] mb-0.5">Settlement Engine</p>
-              <h2 className="text-xl font-black text-[#0A2A5E] tracking-tight font-display">
+              <p className="text-xs font-semibold text-[#006AC1] dark:text-[#38B6FF] mb-0.5">Settlement Engine</p>
+              <h2 className="text-xl font-black text-[#0A2A5E] dark:text-white tracking-tight font-display">
                 Parameters &amp; Inputs
               </h2>
-              <p className="text-xs text-gray-500 font-medium mt-0.5">
+              <p className="text-xs text-gray-500 dark:text-slate-400 font-medium mt-0.5">
                 Configure contract rates, billing cycles, and dates.
               </p>
             </div>
 
-            <button
+            <motion.button
               type="button"
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.95 }}
+              transition={{ type: 'spring', stiffness: 460, damping: 26 }}
               onClick={() => onResetMode(mode)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-gray-500 hover:text-[#0A2A5E] bg-gray-50 hover:bg-gray-100 border border-gray-200 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-gray-500 dark:text-slate-300 hover:text-[#0A2A5E] dark:hover:text-white bg-gray-50 dark:bg-[#08152B] hover:bg-gray-100 dark:hover:bg-[#10264B] border border-gray-200 dark:border-[#1F3A68] transition-colors cursor-pointer whitespace-nowrap shrink-0"
               title="Reset current mode inputs to default values"
             >
               <RotateCcw size={13} />
               <span>Reset</span>
-            </button>
+            </motion.button>
           </div>
 
           {/* Client Account / Name Input */}
           <div>
-            <label className="block text-xs font-bold text-[#0A2A5E] mb-1">
+            <label className="block text-xs font-bold text-[#0A2A5E] dark:text-slate-200 mb-1">
               Client Account / Name
             </label>
             <input
@@ -489,16 +496,16 @@ This amount will be included on your upcoming billing cycle. Please let us know 
               value={currentClientName}
               onChange={e => handleClientNameChange(e.target.value)}
               placeholder="e.g. Acme Corp / Bob"
-              className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold text-[#0A2A5E] focus:ring-2 focus:ring-[#00B2FF] focus:bg-white outline-none transition-all"
+              className={INPUT_CLASS}
             />
           </div>
 
           {/* 1. ADJUSTMENT TYPE TOGGLES (4 Operational Modes) */}
           <div className="space-y-2">
-            <label className="block text-xs font-bold text-[#0A2A5E]">
+            <label className="block text-xs font-bold text-[#0A2A5E] dark:text-slate-200">
               1. Adjustment Type
             </label>
-            <div className="grid grid-cols-2 gap-1.5 bg-gray-100/90 p-1.5 rounded-2xl border border-gray-200 relative">
+            <div className="grid grid-cols-2 gap-1.5 bg-gray-100/90 dark:bg-[#08152B] p-1.5 rounded-2xl border border-gray-200 dark:border-[#1B335C] relative">
               {[
                 { id: 'cancellation' as const, label: 'Cancellation', icon: UserX },
                 { id: 'proration' as const, label: 'Proration', icon: RefreshCw },
@@ -508,87 +515,83 @@ This amount will be included on your upcoming billing cycle. Please let us know 
                 const Icon = item.icon;
                 const active = mode === item.id;
                 return (
-                  <button
+                  <motion.button
                     key={item.id}
                     type="button"
+                    whileHover={{ scale: 1.015 }}
+                    whileTap={{ scale: 0.96 }}
+                    transition={{ type: 'spring', stiffness: 460, damping: 28 }}
                     onClick={() => setMode(item.id)}
-                    className={`relative py-2.5 px-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer z-10 select-none transition-colors duration-150 whitespace-nowrap ${
-                      active ? 'text-[#006AC1]' : 'text-gray-500 hover:text-[#0A2A5E]'
+                    className={`relative py-2.5 px-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer z-10 select-none transition-colors whitespace-nowrap ${
+                      active
+                        ? 'text-[#006AC1] dark:text-[#38B6FF]'
+                        : 'text-gray-500 dark:text-slate-400 hover:text-[#0A2A5E] dark:hover:text-white'
                     }`}
                   >
                     {active && (
                       <motion.div
                         layoutId="activeModePill"
-                        className="absolute inset-0 bg-white rounded-xl shadow-xs border border-gray-200/70"
+                        className="absolute inset-0 bg-white dark:bg-[#11284E] rounded-xl shadow-xs border border-gray-200/70 dark:border-[#244B85]"
                         style={{ zIndex: -1 }}
                         transition={{ type: 'spring', stiffness: 450, damping: 32 }}
                       />
                     )}
                     <Icon size={14} className="shrink-0" />
                     <span className="truncate">{item.label}</span>
-                  </button>
+                  </motion.button>
                 );
               })}
             </div>
           </div>
 
           {/* 2. BILLING CYCLE & WORKING DAYS */}
-          <div className="space-y-3 pt-2 border-t border-gray-100">
+          <div className="space-y-3 pt-2 border-t border-gray-100 dark:border-[#1B335C]">
             <div className="flex items-center justify-between">
-              <label className="block text-xs font-bold text-[#0A2A5E]">
+              <label className="block text-xs font-bold text-[#0A2A5E] dark:text-slate-200">
                 2. Billing Cycle &amp; Working Days
               </label>
-              <span className="text-xs text-[#006AC1] font-semibold tabular-nums">
+              <span className="text-xs text-[#006AC1] dark:text-[#38B6FF] font-semibold tabular-nums">
                 {workingDaysBase} working days
               </span>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
-              <button
-                type="button"
-                onClick={() => setCycleAndWorkingDays(28)}
-                className={`text-left cursor-pointer border-2 rounded-2xl p-3.5 flex items-center justify-between text-xs font-bold transition-colors select-none ${
-                  cycleDays === 28
-                    ? 'border-[#00B2FF] bg-[#F0F8FF]'
-                    : 'border-gray-200 hover:border-gray-300 bg-white'
-                }`}
-              >
-                <div>
-                  <span className="block text-[#0A2A5E] font-bold text-xs">28-Day Cycle</span>
-                  <span className="text-[11px] text-[#006AC1] font-semibold">20 working days</span>
-                  <span className="block text-[10px] text-gray-400 font-medium">4 calendar weeks</span>
-                </div>
-                {cycleDays === 28 ? (
-                  <CheckCircle2 size={18} className="text-[#00B2FF] shrink-0" />
-                ) : (
-                  <Circle size={18} className="text-gray-300 shrink-0" />
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setCycleAndWorkingDays(30)}
-                className={`text-left cursor-pointer border-2 rounded-2xl p-3.5 flex items-center justify-between text-xs font-bold transition-colors select-none ${
-                  cycleDays === 30
-                    ? 'border-[#00B2FF] bg-[#F0F8FF]'
-                    : 'border-gray-200 hover:border-gray-300 bg-white'
-                }`}
-              >
-                <div>
-                  <span className="block text-[#0A2A5E] font-bold text-xs">30-Day Cycle</span>
-                  <span className="text-[11px] text-[#006AC1] font-semibold">22 working days</span>
-                  <span className="block text-[10px] text-gray-400 font-medium">Calendar month</span>
-                </div>
-                {cycleDays === 30 ? (
-                  <CheckCircle2 size={18} className="text-[#00B2FF] shrink-0" />
-                ) : (
-                  <Circle size={18} className="text-gray-300 shrink-0" />
-                )}
-              </button>
+              {[
+                { days: 28 as const, title: '28-Day Cycle', work: '20 working days', sub: '4 calendar weeks' },
+                { days: 30 as const, title: '30-Day Cycle', work: '22 working days', sub: 'Calendar month' }
+              ].map(opt => {
+                const selected = cycleDays === opt.days;
+                return (
+                  <motion.button
+                    key={opt.days}
+                    type="button"
+                    whileHover={{ scale: 1.02, y: -1 }}
+                    whileTap={{ scale: 0.97 }}
+                    transition={{ type: 'spring', stiffness: 450, damping: 28 }}
+                    onClick={() => setCycleAndWorkingDays(opt.days)}
+                    className={`text-left cursor-pointer border-2 rounded-2xl p-3.5 flex items-center justify-between text-xs font-bold transition-colors select-none ${
+                      selected
+                        ? 'border-[#00B2FF] bg-[#F0F8FF] dark:bg-[#0F2A4F]'
+                        : 'border-gray-200 dark:border-[#1B335C] hover:border-gray-300 dark:hover:border-[#294B80] bg-white dark:bg-[#08152B]'
+                    }`}
+                  >
+                    <div>
+                      <span className="block text-[#0A2A5E] dark:text-white font-bold text-xs">{opt.title}</span>
+                      <span className="text-[11px] text-[#006AC1] dark:text-[#38B6FF] font-semibold">{opt.work}</span>
+                      <span className="block text-[10px] text-gray-400 dark:text-slate-500 font-medium">{opt.sub}</span>
+                    </div>
+                    {selected ? (
+                      <CheckCircle2 size={18} className="text-[#00B2FF] shrink-0" />
+                    ) : (
+                      <Circle size={18} className="text-gray-300 dark:text-slate-600 shrink-0" />
+                    )}
+                  </motion.button>
+                );
+              })}
             </div>
 
-            <div className="flex items-center justify-between bg-gray-50/80 px-3.5 py-2 rounded-xl border border-gray-200/80">
-              <span className="text-xs font-medium text-gray-600">Custom working days override</span>
+            <div className="flex items-center justify-between bg-gray-50/80 dark:bg-[#08152B] px-3.5 py-2 rounded-xl border border-gray-200/80 dark:border-[#1B335C]">
+              <span className="text-xs font-medium text-gray-600 dark:text-slate-300">Custom working days override</span>
               <div className="flex items-center gap-1.5">
                 <input
                   type="number"
@@ -596,532 +599,585 @@ This amount will be included on your upcoming billing cycle. Please let us know 
                   onChange={e => handleWorkingDaysChange(Math.max(1, Number(e.target.value)))}
                   min="1"
                   max="31"
-                  className="w-14 py-1 px-2 bg-white border border-gray-300 rounded-lg text-xs font-bold text-center text-[#0A2A5E] tabular-nums focus:border-[#00B2FF] focus:ring-1 focus:ring-[#00B2FF] outline-none"
+                  className="w-14 py-1 px-2 bg-white dark:bg-[#0B1B36] border border-gray-300 dark:border-[#1F3A68] rounded-lg text-xs font-bold text-center text-[#0A2A5E] dark:text-slate-100 tabular-nums focus:border-[#00B2FF] focus:ring-1 focus:ring-[#00B2FF] outline-none"
                 />
-                <span className="text-xs text-gray-500 font-medium">days</span>
+                <span className="text-xs text-gray-500 dark:text-slate-400 font-medium">days</span>
               </div>
             </div>
           </div>
 
-          {/* DYNAMIC MODE FORMS */}
+          {/* DYNAMIC MODE FORMS with Framer Motion AnimatePresence */}
+          <AnimatePresence mode="wait" initial={false}>
+            {/* 1. CANCELLATION FORM */}
+            {mode === 'cancellation' && (
+              <motion.div
+                key="form-cancellation"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.18, ease: [0.2, 0, 0, 1] }}
+                className="space-y-4 pt-4 border-t border-gray-100 dark:border-[#1B335C]"
+              >
+                <h3 className="text-xs font-bold text-[#006AC1] dark:text-[#38B6FF]">Cancellation Contract Details</h3>
 
-          {/* 1. CANCELLATION FORM */}
-          {mode === 'cancellation' && (
-            <div className="space-y-4 pt-4 border-t border-gray-100">
-              <h3 className="text-xs font-bold text-[#006AC1]">Cancellation Contract Details</h3>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-bold text-[#0A2A5E] mb-1">
-                    Last Payment Date
-                  </label>
-                  <input
-                    type="date"
-                    value={cancellation.lastPaymentDate || ''}
-                    onChange={e => handleCancelChange('lastPaymentDate', e.target.value)}
-                    className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold text-[#0A2A5E] focus:ring-2 focus:ring-[#00B2FF] focus:bg-white outline-none transition-all"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-[#0A2A5E] mb-1">
-                    Coverage Start Date
-                  </label>
-                  <input
-                    type="date"
-                    value={cancellation.coverageStart}
-                    onChange={e => handleCancelChange('coverageStart', e.target.value)}
-                    className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold text-[#0A2A5E] focus:ring-2 focus:ring-[#00B2FF] focus:bg-white outline-none transition-all"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-[#0A2A5E] mb-1">
-                  Plan Rate Paid ($)
-                </label>
-                <div className="relative">
-                  <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400 text-xs font-bold">$</span>
-                  <input
-                    type="number"
-                    value={cancellation.paymentAmount || ''}
-                    step="0.01"
-                    min="0"
-                    onChange={e => handleCancelChange('paymentAmount', Math.max(0, Number(e.target.value)))}
-                    className="w-full pl-7 pr-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold text-[#0A2A5E] tabular-nums focus:ring-2 focus:ring-[#00B2FF] focus:bg-white outline-none transition-all"
-                    placeholder="1495.00"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label className="block text-xs font-bold text-[#0A2A5E]">
-                    Last Working Day
-                  </label>
-                  {(cancellation.lastWorkingDay || cancellation.actualCoverageEndOverride) && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setCancellation(prev => ({
-                          ...prev,
-                          lastWorkingDay: '',
-                          actualCoverageEndOverride: '',
-                          coverageEndMethod: 'Calculated'
-                        }));
-                      }}
-                      className="text-[11px] font-semibold text-gray-400 hover:text-rose-600 transition-colors cursor-pointer"
-                      title="Clear override and use full cycle end date"
-                    >
-                      Reset to cycle end
-                    </button>
-                  )}
-                </div>
-                <input
-                  type="date"
-                  value={cancellation.lastWorkingDay || cancellation.actualCoverageEndOverride || ''}
-                  onChange={e => {
-                    const newDate = e.target.value;
-                    setCancellation(prev => ({
-                      ...prev,
-                      lastWorkingDay: newDate,
-                      actualCoverageEndOverride: newDate,
-                      coverageEndMethod: newDate ? 'Override' : 'Calculated'
-                    }));
-                  }}
-                  className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold text-[#0A2A5E] focus:ring-2 focus:ring-[#00B2FF] focus:bg-white outline-none transition-all cursor-pointer"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-bold text-[#0A2A5E] mb-1">
-                    Less: Processing Fee ($)
-                  </label>
-                  <div className="relative">
-                    <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400 text-xs font-bold">$</span>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold text-[#0A2A5E] dark:text-slate-200 mb-1">
+                      Last Payment Date
+                    </label>
                     <input
-                      type="number"
-                      value={cancellation.processingFee || ''}
-                      step="0.01"
-                      min="0"
-                      onChange={e => handleCancelChange('processingFee', Math.max(0, Number(e.target.value)))}
-                      className="w-full pl-7 pr-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold text-[#0A2A5E] tabular-nums focus:ring-2 focus:ring-[#00B2FF] focus:bg-white outline-none transition-all"
-                      placeholder="43.66"
+                      type="date"
+                      value={cancellation.lastPaymentDate || ''}
+                      onChange={e => handleCancelChange('lastPaymentDate', e.target.value)}
+                      className={INPUT_CLASS}
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-[#0A2A5E] dark:text-slate-200 mb-1">
+                      Coverage Start Date
+                    </label>
+                    <input
+                      type="date"
+                      value={cancellation.coverageStart}
+                      onChange={e => handleCancelChange('coverageStart', e.target.value)}
+                      className={INPUT_CLASS}
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#0A2A5E] mb-1">
+                  <label className="block text-xs font-bold text-[#0A2A5E] dark:text-slate-200 mb-1">
+                    Plan Rate Paid ($)
+                  </label>
+                  <div className="relative">
+                    <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400 dark:text-slate-500 text-xs font-bold">$</span>
+                    <input
+                      type="number"
+                      value={cancellation.paymentAmount || ''}
+                      step="0.01"
+                      min="0"
+                      onChange={e => handleCancelChange('paymentAmount', Math.max(0, Number(e.target.value)))}
+                      className={MONEY_INPUT_CLASS}
+                      placeholder="1495.00"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-xs font-bold text-[#0A2A5E] dark:text-slate-200">
+                      Last Working Day
+                    </label>
+                    {(cancellation.lastWorkingDay || cancellation.actualCoverageEndOverride) && (
+                      <motion.button
+                        type="button"
+                        whileTap={{ scale: 0.95 }}
+                        onClick={() => {
+                          setCancellation(prev => ({
+                            ...prev,
+                            lastWorkingDay: '',
+                            actualCoverageEndOverride: '',
+                            coverageEndMethod: 'Calculated'
+                          }));
+                        }}
+                        className="text-[11px] font-semibold text-gray-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 transition-colors cursor-pointer"
+                        title="Clear override and use full cycle end date"
+                      >
+                        Reset to cycle end
+                      </motion.button>
+                    )}
+                  </div>
+                  <input
+                    type="date"
+                    value={cancellation.lastWorkingDay || cancellation.actualCoverageEndOverride || ''}
+                    onChange={e => {
+                      const newDate = e.target.value;
+                      setCancellation(prev => ({
+                        ...prev,
+                        lastWorkingDay: newDate,
+                        actualCoverageEndOverride: newDate,
+                        coverageEndMethod: newDate ? 'Override' : 'Calculated'
+                      }));
+                    }}
+                    className={`${INPUT_CLASS} cursor-pointer`}
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold text-[#0A2A5E] dark:text-slate-200 mb-1">
+                      Less: Processing Fee ($)
+                    </label>
+                    <div className="relative">
+                      <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400 dark:text-slate-500 text-xs font-bold">$</span>
+                      <input
+                        type="number"
+                        value={cancellation.processingFee || ''}
+                        step="0.01"
+                        min="0"
+                        onChange={e => handleCancelChange('processingFee', Math.max(0, Number(e.target.value)))}
+                        className={MONEY_INPUT_CLASS}
+                        placeholder="43.66"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-[#0A2A5E] dark:text-slate-200 mb-1">
+                      Credits on File ($)
+                    </label>
+                    <div className="relative">
+                      <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400 dark:text-slate-500 text-xs font-bold">$</span>
+                      <input
+                        type="number"
+                        value={cancellation.creditsOnFile || ''}
+                        step="0.01"
+                        min="0"
+                        onChange={e => handleCancelChange('creditsOnFile', Math.max(0, Number(e.target.value)))}
+                        className={MONEY_INPUT_CLASS}
+                        placeholder="0.00"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+
+            {/* 2. PLAN PRORATION FORM */}
+            {mode === 'proration' && (
+              <motion.div
+                key="form-proration"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.18, ease: [0.2, 0, 0, 1] }}
+                className="space-y-4 pt-4 border-t border-gray-100 dark:border-[#1B335C]"
+              >
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xs font-bold text-[#006AC1] dark:text-[#38B6FF]">Plan Change &amp; Proration Rules</h3>
+                  <span className="text-xs font-semibold text-gray-500 dark:text-slate-400">{prorationDirectionLabel}</span>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold text-[#0A2A5E] dark:text-slate-200 mb-1">
+                      Last Payment Date
+                    </label>
+                    <input
+                      type="date"
+                      value={proration.lastPaymentDate || ''}
+                      onChange={e => handleProrationChange('lastPaymentDate', e.target.value)}
+                      className={INPUT_CLASS}
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-[#0A2A5E] dark:text-slate-200 mb-1">
+                      Coverage Start Date
+                    </label>
+                    <input
+                      type="date"
+                      value={proration.coverageStart}
+                      onChange={e => handleProrationChange('coverageStart', e.target.value)}
+                      className={INPUT_CLASS}
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold text-[#0A2A5E] dark:text-slate-200 mb-1">
+                      Prior Plan Rate ($)
+                    </label>
+                    <div className="relative">
+                      <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400 dark:text-slate-500 text-xs font-bold">$</span>
+                      <input
+                        type="number"
+                        value={proration.currentPlanRate || ''}
+                        step="0.01"
+                        min="0"
+                        onChange={e => handleProrationChange('currentPlanRate', Math.max(0, Number(e.target.value)))}
+                        className={MONEY_INPUT_CLASS}
+                        placeholder="1295.00"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-[#0A2A5E] dark:text-slate-200 mb-1">
+                      New Plan Rate ($)
+                    </label>
+                    <div className="relative">
+                      <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400 dark:text-slate-500 text-xs font-bold">$</span>
+                      <input
+                        type="number"
+                        value={proration.newPlanRate || ''}
+                        step="0.01"
+                        min="0"
+                        onChange={e => handleProrationChange('newPlanRate', Math.max(0, Number(e.target.value)))}
+                        className={MONEY_INPUT_CLASS}
+                        placeholder="2295.00"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-[#0A2A5E] dark:text-slate-200 mb-1">
+                    New Plan Effective Date
+                  </label>
+                  <input
+                    type="date"
+                    value={proration.planChangeEffectiveDate}
+                    onChange={e => handleProrationChange('planChangeEffectiveDate', e.target.value)}
+                    className={INPUT_CLASS}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-[#0A2A5E] dark:text-slate-200 mb-1">
                     Credits on File ($)
                   </label>
                   <div className="relative">
-                    <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400 text-xs font-bold">$</span>
+                    <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400 dark:text-slate-500 text-xs font-bold">$</span>
                     <input
                       type="number"
-                      value={cancellation.creditsOnFile || ''}
+                      value={proration.creditsOnFile || ''}
                       step="0.01"
                       min="0"
-                      onChange={e => handleCancelChange('creditsOnFile', Math.max(0, Number(e.target.value)))}
-                      className="w-full pl-7 pr-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold text-[#0A2A5E] tabular-nums focus:ring-2 focus:ring-[#00B2FF] focus:bg-white outline-none transition-all"
+                      onChange={e => handleProrationChange('creditsOnFile', Math.max(0, Number(e.target.value)))}
+                      className={MONEY_INPUT_CLASS}
                       placeholder="0.00"
                     />
                   </div>
                 </div>
-              </div>
-            </div>
-          )}
+              </motion.div>
+            )}
 
-          {/* 2. PLAN PRORATION FORM */}
-          {mode === 'proration' && (
-            <div className="space-y-4 pt-4 border-t border-gray-100">
-              <div className="flex items-center justify-between">
-                <h3 className="text-xs font-bold text-[#006AC1]">Plan Change &amp; Proration Rules</h3>
-                <span className="text-xs font-semibold text-gray-500">{prorationDirectionLabel}</span>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-bold text-[#0A2A5E] mb-1">
-                    Last Payment Date
-                  </label>
-                  <input
-                    type="date"
-                    value={proration.lastPaymentDate || ''}
-                    onChange={e => handleProrationChange('lastPaymentDate', e.target.value)}
-                    className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold text-[#0A2A5E] focus:ring-2 focus:ring-[#00B2FF] focus:bg-white outline-none transition-all"
-                  />
-                </div>
+            {/* 3. ACTIVE REFUND / ACCOUNT CREDIT FORM */}
+            {mode === 'active_credit' && (
+              <motion.div
+                key="form-active-credit"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.18, ease: [0.2, 0, 0, 1] }}
+                className="space-y-4 pt-4 border-t border-gray-100 dark:border-[#1B335C]"
+              >
+                <h3 className="text-xs font-bold text-[#006AC1] dark:text-[#38B6FF]">Active Plan Adjustment Details</h3>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#0A2A5E] mb-1">
-                    Coverage Start Date
-                  </label>
-                  <input
-                    type="date"
-                    value={proration.coverageStart}
-                    onChange={e => handleProrationChange('coverageStart', e.target.value)}
-                    className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold text-[#0A2A5E] focus:ring-2 focus:ring-[#00B2FF] focus:bg-white outline-none transition-all"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-bold text-[#0A2A5E] mb-1">
-                    Prior Plan Rate ($)
+                  <label className="block text-xs font-bold text-[#0A2A5E] dark:text-slate-200 mb-1">
+                    Plan Rate Paid ($)
                   </label>
                   <div className="relative">
-                    <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400 text-xs font-bold">$</span>
+                    <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400 dark:text-slate-500 text-xs font-bold">$</span>
                     <input
                       type="number"
-                      value={proration.currentPlanRate || ''}
+                      value={activeCredit.planRatePaid || ''}
                       step="0.01"
                       min="0"
-                      onChange={e => handleProrationChange('currentPlanRate', Math.max(0, Number(e.target.value)))}
-                      className="w-full pl-7 pr-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold text-[#0A2A5E] tabular-nums focus:ring-2 focus:ring-[#00B2FF] focus:bg-white outline-none transition-all"
-                      placeholder="1295.00"
+                      onChange={e => handleActiveCreditChange('planRatePaid', Math.max(0, Number(e.target.value)))}
+                      className={MONEY_INPUT_CLASS}
+                      placeholder="1495.00"
                     />
                   </div>
                 </div>
+
+                {/* Credit Unit Type Selector */}
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-bold text-[#0A2A5E] dark:text-slate-200">
+                    Credit Unit Type
+                  </label>
+                  <div className="grid grid-cols-2 gap-1.5 bg-gray-100/80 dark:bg-[#08152B] p-1 rounded-xl border border-gray-200 dark:border-[#1B335C] relative">
+                    {(['Days', 'Hours'] as const).map(unit => {
+                      const active = activeCredit.creditUnitType === unit;
+                      return (
+                        <motion.button
+                          key={unit}
+                          type="button"
+                          whileTap={{ scale: 0.96 }}
+                          onClick={() => handleActiveCreditChange('creditUnitType', unit)}
+                          className={`relative py-2 px-3 rounded-lg text-xs font-bold transition-colors cursor-pointer z-10 ${
+                            active
+                              ? 'text-[#006AC1] dark:text-[#38B6FF]'
+                              : 'text-gray-500 dark:text-slate-400 hover:text-[#0A2A5E] dark:hover:text-white'
+                          }`}
+                        >
+                          {active && (
+                            <motion.div
+                              layoutId="creditUnitPill"
+                              className="absolute inset-0 bg-white dark:bg-[#11284E] rounded-lg shadow-xs border border-gray-200/70 dark:border-[#244B85]"
+                              style={{ zIndex: -1 }}
+                              transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+                            />
+                          )}
+                          <span>{unit} Basis</span>
+                        </motion.button>
+                      );
+                    })}
+                  </div>
+                </div>
+
                 <div>
-                  <label className="block text-xs font-bold text-[#0A2A5E] mb-1">
-                    New Plan Rate ($)
+                  <label className="block text-xs font-bold text-[#0A2A5E] dark:text-slate-200 mb-1">
+                    Quantity to Credit ({activeCredit.creditUnitType})
+                  </label>
+                  <input
+                    type="number"
+                    value={activeCredit.quantityToCredit}
+                    step={activeCredit.creditUnitType === 'Hours' ? '0.5' : '1'}
+                    min="0"
+                    onChange={e => handleActiveCreditChange('quantityToCredit', Math.max(0, Number(e.target.value)))}
+                    className={`${INPUT_CLASS} tabular-nums`}
+                    placeholder={activeCredit.creditUnitType === 'Days' ? 'e.g. 3' : 'e.g. 24'}
+                  />
+                </div>
+
+                {/* Shift Type Selector */}
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-bold text-[#0A2A5E] dark:text-slate-200">
+                    Daily Shift Basis
+                  </label>
+                  <div className="grid grid-cols-2 gap-1.5 bg-gray-100/80 dark:bg-[#08152B] p-1 rounded-xl border border-gray-200 dark:border-[#1B335C] relative">
+                    {[
+                      { id: 'Full-Time' as const, label: 'Full-Time (8 hrs/day)' },
+                      { id: 'Part-Time' as const, label: 'Part-Time (4 hrs/day)' }
+                    ].map(item => {
+                      const active = activeCredit.shiftType === item.id;
+                      return (
+                        <motion.button
+                          key={item.id}
+                          type="button"
+                          whileTap={{ scale: 0.96 }}
+                          onClick={() => handleActiveCreditChange('shiftType', item.id)}
+                          className={`relative py-2 px-3 rounded-lg text-xs font-bold transition-colors cursor-pointer z-10 ${
+                            active
+                              ? 'text-[#006AC1] dark:text-[#38B6FF]'
+                              : 'text-gray-500 dark:text-slate-400 hover:text-[#0A2A5E] dark:hover:text-white'
+                          }`}
+                        >
+                          {active && (
+                            <motion.div
+                              layoutId="activeCreditShiftPill"
+                              className="absolute inset-0 bg-white dark:bg-[#11284E] rounded-lg shadow-xs border border-gray-200/70 dark:border-[#244B85]"
+                              style={{ zIndex: -1 }}
+                              transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+                            />
+                          )}
+                          <span>{item.label}</span>
+                        </motion.button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Settlement Destination */}
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-bold text-[#0A2A5E] dark:text-slate-200">
+                    Settlement Destination
+                  </label>
+                  <div className="grid grid-cols-2 gap-1.5 bg-gray-100/80 dark:bg-[#08152B] p-1 rounded-xl border border-gray-200 dark:border-[#1B335C] relative">
+                    {(['Invoice Credit Balance', 'Direct Refund (Cash)'] as const).map(dest => {
+                      const active = activeCredit.destination === dest;
+                      return (
+                        <motion.button
+                          key={dest}
+                          type="button"
+                          whileTap={{ scale: 0.96 }}
+                          onClick={() => handleActiveCreditChange('destination', dest)}
+                          className={`relative py-2 px-2 rounded-lg text-xs font-bold transition-colors cursor-pointer z-10 ${
+                            active
+                              ? 'text-[#006AC1] dark:text-[#38B6FF]'
+                              : 'text-gray-500 dark:text-slate-400 hover:text-[#0A2A5E] dark:hover:text-white'
+                          }`}
+                        >
+                          {active && (
+                            <motion.div
+                              layoutId="destinationPill"
+                              className="absolute inset-0 bg-white dark:bg-[#11284E] rounded-lg shadow-xs border border-gray-200/70 dark:border-[#244B85]"
+                              style={{ zIndex: -1 }}
+                              transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+                            />
+                          )}
+                          <span>{dest}</span>
+                        </motion.button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-[#0A2A5E] dark:text-slate-200 mb-1">
+                    Less: Processing / Admin Fee ($)
                   </label>
                   <div className="relative">
-                    <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400 text-xs font-bold">$</span>
+                    <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400 dark:text-slate-500 text-xs font-bold">$</span>
                     <input
                       type="number"
-                      value={proration.newPlanRate || ''}
+                      value={activeCredit.processingFee || ''}
                       step="0.01"
                       min="0"
-                      onChange={e => handleProrationChange('newPlanRate', Math.max(0, Number(e.target.value)))}
-                      className="w-full pl-7 pr-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold text-[#0A2A5E] tabular-nums focus:ring-2 focus:ring-[#00B2FF] focus:bg-white outline-none transition-all"
-                      placeholder="2295.00"
+                      onChange={e => handleActiveCreditChange('processingFee', Math.max(0, Number(e.target.value)))}
+                      className={MONEY_INPUT_CLASS}
+                      placeholder="0.00"
                     />
                   </div>
                 </div>
-              </div>
+              </motion.div>
+            )}
 
-              <div>
-                <label className="block text-xs font-bold text-[#0A2A5E] mb-1">
-                  New Plan Effective Date
-                </label>
-                <input
-                  type="date"
-                  value={proration.planChangeEffectiveDate}
-                  onChange={e => handleProrationChange('planChangeEffectiveDate', e.target.value)}
-                  className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold text-[#0A2A5E] focus:ring-2 focus:ring-[#00B2FF] focus:bg-white outline-none transition-all"
-                />
-              </div>
+            {/* 4. OVERTIME (OT) FORM */}
+            {mode === 'overtime' && (
+              <motion.div
+                key="form-overtime"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.18, ease: [0.2, 0, 0, 1] }}
+                className="space-y-4 pt-4 border-t border-gray-100 dark:border-[#1B335C]"
+              >
+                <h3 className="text-xs font-bold text-[#006AC1] dark:text-[#38B6FF]">Overtime Parameters</h3>
 
-              <div>
-                <label className="block text-xs font-bold text-[#0A2A5E] mb-1">
-                  Credits on File ($)
-                </label>
-                <div className="relative">
-                  <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400 text-xs font-bold">$</span>
-                  <input
-                    type="number"
-                    value={proration.creditsOnFile || ''}
-                    step="0.01"
-                    min="0"
-                    onChange={e => handleProrationChange('creditsOnFile', Math.max(0, Number(e.target.value)))}
-                    className="w-full pl-7 pr-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold text-[#0A2A5E] tabular-nums focus:ring-2 focus:ring-[#00B2FF] focus:bg-white outline-none transition-all"
-                    placeholder="0.00"
-                  />
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* 3. ACTIVE REFUND / ACCOUNT CREDIT FORM */}
-          {mode === 'active_credit' && (
-            <div className="space-y-4 pt-4 border-t border-gray-100">
-              <h3 className="text-xs font-bold text-[#006AC1]">Active Plan Adjustment Details</h3>
-
-              <div>
-                <label className="block text-xs font-bold text-[#0A2A5E] mb-1">
-                  Plan Rate Paid ($)
-                </label>
-                <div className="relative">
-                  <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400 text-xs font-bold">$</span>
-                  <input
-                    type="number"
-                    value={activeCredit.planRatePaid || ''}
-                    step="0.01"
-                    min="0"
-                    onChange={e => handleActiveCreditChange('planRatePaid', Math.max(0, Number(e.target.value)))}
-                    className="w-full pl-7 pr-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold text-[#0A2A5E] tabular-nums focus:ring-2 focus:ring-[#00B2FF] focus:bg-white outline-none transition-all"
-                    placeholder="1495.00"
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-[#0A2A5E]">
-                  Credit Unit Type
-                </label>
-                <div className="grid grid-cols-2 gap-1.5 bg-gray-100/80 p-1 rounded-xl border border-gray-200">
-                  <button
-                    type="button"
-                    onClick={() => handleActiveCreditChange('creditUnitType', 'Days')}
-                    className={`py-2 px-3 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                      activeCredit.creditUnitType === 'Days'
-                        ? 'bg-white text-[#006AC1] shadow-xs'
-                        : 'text-gray-500 hover:text-[#0A2A5E]'
-                    }`}
-                  >
-                    Days Basis
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleActiveCreditChange('creditUnitType', 'Hours')}
-                    className={`py-2 px-3 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                      activeCredit.creditUnitType === 'Hours'
-                        ? 'bg-white text-[#006AC1] shadow-xs'
-                        : 'text-gray-500 hover:text-[#0A2A5E]'
-                    }`}
-                  >
-                    Hours Basis
-                  </button>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-[#0A2A5E] mb-1">
-                  Quantity to Credit ({activeCredit.creditUnitType})
-                </label>
-                <input
-                  type="number"
-                  value={activeCredit.quantityToCredit}
-                  step={activeCredit.creditUnitType === 'Hours' ? '0.5' : '1'}
-                  min="0"
-                  onChange={e => handleActiveCreditChange('quantityToCredit', Math.max(0, Number(e.target.value)))}
-                  className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold text-[#0A2A5E] tabular-nums focus:ring-2 focus:ring-[#00B2FF] focus:bg-white outline-none transition-all"
-                  placeholder={activeCredit.creditUnitType === 'Days' ? 'e.g. 3' : 'e.g. 24'}
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-[#0A2A5E]">
-                  Daily Shift Basis
-                </label>
-                <div className="grid grid-cols-2 gap-1.5 bg-gray-100/80 p-1 rounded-xl border border-gray-200">
-                  <button
-                    type="button"
-                    onClick={() => handleActiveCreditChange('shiftType', 'Full-Time')}
-                    className={`py-2 px-3 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                      activeCredit.shiftType === 'Full-Time'
-                        ? 'bg-white text-[#006AC1] shadow-xs'
-                        : 'text-gray-500 hover:text-[#0A2A5E]'
-                    }`}
-                  >
-                    Full-Time (8 hrs/day)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleActiveCreditChange('shiftType', 'Part-Time')}
-                    className={`py-2 px-3 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                      activeCredit.shiftType === 'Part-Time'
-                        ? 'bg-white text-[#006AC1] shadow-xs'
-                        : 'text-gray-500 hover:text-[#0A2A5E]'
-                    }`}
-                  >
-                    Part-Time (4 hrs/day)
-                  </button>
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-[#0A2A5E]">
-                  Settlement Destination
-                </label>
-                <div className="grid grid-cols-2 gap-1.5 bg-gray-100/80 p-1 rounded-xl border border-gray-200">
-                  <button
-                    type="button"
-                    onClick={() => handleActiveCreditChange('destination', 'Invoice Credit Balance')}
-                    className={`py-2 px-2 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                      activeCredit.destination === 'Invoice Credit Balance'
-                        ? 'bg-white text-[#006AC1] shadow-xs'
-                        : 'text-gray-500 hover:text-[#0A2A5E]'
-                    }`}
-                  >
-                    Invoice Credit Balance
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleActiveCreditChange('destination', 'Direct Refund (Cash)')}
-                    className={`py-2 px-2 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                      activeCredit.destination === 'Direct Refund (Cash)'
-                        ? 'bg-white text-[#006AC1] shadow-xs'
-                        : 'text-gray-500 hover:text-[#0A2A5E]'
-                    }`}
-                  >
-                    Direct Refund (Cash)
-                  </button>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-[#0A2A5E] mb-1">
-                  Less: Processing / Admin Fee ($)
-                </label>
-                <div className="relative">
-                  <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400 text-xs font-bold">$</span>
-                  <input
-                    type="number"
-                    value={activeCredit.processingFee || ''}
-                    step="0.01"
-                    min="0"
-                    onChange={e => handleActiveCreditChange('processingFee', Math.max(0, Number(e.target.value)))}
-                    className="w-full pl-7 pr-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold text-[#0A2A5E] tabular-nums focus:ring-2 focus:ring-[#00B2FF] focus:bg-white outline-none transition-all"
-                    placeholder="0.00"
-                  />
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* 4. OVERTIME (OT) FORM */}
-          {mode === 'overtime' && (
-            <div className="space-y-4 pt-4 border-t border-gray-100">
-              <h3 className="text-xs font-bold text-[#006AC1]">Overtime Parameters</h3>
-
-              <div>
-                <label className="block text-xs font-bold text-[#0A2A5E] mb-1">
-                  Base Plan Rate ($)
-                </label>
-                <div className="relative">
-                  <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400 text-xs font-bold">$</span>
-                  <input
-                    type="number"
-                    value={overtime.basePlanRate || ''}
-                    step="0.01"
-                    min="0"
-                    onChange={e => handleOvertimeChange('basePlanRate', Math.max(0, Number(e.target.value)))}
-                    className="w-full pl-7 pr-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold text-[#0A2A5E] tabular-nums focus:ring-2 focus:ring-[#00B2FF] focus:bg-white outline-none transition-all"
-                    placeholder="1495.00"
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-[#0A2A5E]">
-                  Base Shift Hours Basis
-                </label>
-                <div className="grid grid-cols-2 gap-1.5 bg-gray-100/80 p-1 rounded-xl border border-gray-200">
-                  <button
-                    type="button"
-                    onClick={() => handleOvertimeChange('shiftType', 'Full-Time')}
-                    className={`py-2 px-3 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                      overtime.shiftType === 'Full-Time'
-                        ? 'bg-white text-[#006AC1] shadow-xs'
-                        : 'text-gray-500 hover:text-[#0A2A5E]'
-                    }`}
-                  >
-                    Full-Time (8 hrs/day)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleOvertimeChange('shiftType', 'Part-Time')}
-                    className={`py-2 px-3 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                      overtime.shiftType === 'Part-Time'
-                        ? 'bg-white text-[#006AC1] shadow-xs'
-                        : 'text-gray-500 hover:text-[#0A2A5E]'
-                    }`}
-                  >
-                    Part-Time (4 hrs/day)
-                  </button>
-                </div>
-              </div>
-
-              {/* Regular OT Rate & Hours */}
-              <div className="space-y-3 pt-2 border-t border-gray-100">
                 <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="block text-xs font-bold text-[#0A2A5E]">
-                      Regular OT Rate Type
-                    </label>
-                    <span className="text-[11px] font-semibold text-[#006AC1] tabular-nums">
-                      {formatMoney(overtimeResult.regularOtRate)}/hr · {(overtime.regularOtRateType || '150%') === '100%' ? '1.0x Base' : '1.5x'}
-                    </span>
+                  <label className="block text-xs font-bold text-[#0A2A5E] dark:text-slate-200 mb-1">
+                    Base Plan Rate ($)
+                  </label>
+                  <div className="relative">
+                    <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400 dark:text-slate-500 text-xs font-bold">$</span>
+                    <input
+                      type="number"
+                      value={overtime.basePlanRate || ''}
+                      step="0.01"
+                      min="0"
+                      onChange={e => handleOvertimeChange('basePlanRate', Math.max(0, Number(e.target.value)))}
+                      className={MONEY_INPUT_CLASS}
+                      placeholder="1495.00"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-bold text-[#0A2A5E] dark:text-slate-200">
+                    Base Shift Hours Basis
+                  </label>
+                  <div className="grid grid-cols-2 gap-1.5 bg-gray-100/80 dark:bg-[#08152B] p-1 rounded-xl border border-gray-200 dark:border-[#1B335C] relative">
+                    {[
+                      { id: 'Full-Time' as const, label: 'Full-Time (8 hrs/day)' },
+                      { id: 'Part-Time' as const, label: 'Part-Time (4 hrs/day)' }
+                    ].map(item => {
+                      const active = overtime.shiftType === item.id;
+                      return (
+                        <motion.button
+                          key={item.id}
+                          type="button"
+                          whileTap={{ scale: 0.96 }}
+                          onClick={() => handleOvertimeChange('shiftType', item.id)}
+                          className={`relative py-2 px-3 rounded-lg text-xs font-bold transition-colors cursor-pointer z-10 ${
+                            active
+                              ? 'text-[#006AC1] dark:text-[#38B6FF]'
+                              : 'text-gray-500 dark:text-slate-400 hover:text-[#0A2A5E] dark:hover:text-white'
+                          }`}
+                        >
+                          {active && (
+                            <motion.div
+                              layoutId="overtimeShiftPill"
+                              className="absolute inset-0 bg-white dark:bg-[#11284E] rounded-lg shadow-xs border border-gray-200/70 dark:border-[#244B85]"
+                              style={{ zIndex: -1 }}
+                              transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+                            />
+                          )}
+                          <span>{item.label}</span>
+                        </motion.button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="space-y-3 pt-2 border-t border-gray-100 dark:border-[#1B335C]">
+                  <div>
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="block text-xs font-bold text-[#0A2A5E] dark:text-slate-200">
+                        Regular OT Rate Type
+                      </label>
+                      <span className="text-[11px] font-semibold text-[#006AC1] dark:text-[#38B6FF] tabular-nums">
+                        {formatMoney(overtimeResult.regularOtRate)}/hr · {(overtime.regularOtRateType || '150%') === '100%' ? '1.0x Base' : '1.5x'}
+                      </span>
+                    </div>
+
+                    <div className="relative">
+                      <select
+                        value={overtime.regularOtRateType || '150%'}
+                        onChange={e => handleOvertimeChange('regularOtRateType', e.target.value as '150%' | '100%')}
+                        className={`${INPUT_CLASS} cursor-pointer appearance-none pr-9`}
+                      >
+                        <option value="150%">150% — Standard Regular Overtime (1.5x Base Rate)</option>
+                        <option value="100%">100% — Legacy Straight Overtime (1.0x Base Rate)</option>
+                      </select>
+                      <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-slate-500 pointer-events-none" />
+                    </div>
                   </div>
 
-                  <div className="relative">
-                    <select
-                      value={overtime.regularOtRateType || '150%'}
-                      onChange={e => handleOvertimeChange('regularOtRateType', e.target.value as '150%' | '100%')}
-                      className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold text-[#0A2A5E] focus:ring-2 focus:ring-[#00B2FF] focus:bg-white outline-none transition-all cursor-pointer appearance-none pr-9"
-                    >
-                      <option value="150%">150% — Standard Regular Overtime (1.5x Base Rate)</option>
-                      <option value="100%">100% — Legacy Straight Overtime (1.0x Base Rate)</option>
-                    </select>
-                    <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+                  <div>
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="block text-xs font-bold text-[#0A2A5E] dark:text-slate-200">
+                        Regular Overtime Hours
+                      </label>
+                      <span className="text-[11px] font-medium text-gray-500 dark:text-slate-400 tabular-nums">
+                        {overtime.regularOtHours} hrs × {formatMoney(overtimeResult.regularOtRate)} = {formatMoney(overtimeResult.regularOtAmount)}
+                      </span>
+                    </div>
+                    <input
+                      type="number"
+                      value={overtime.regularOtHours}
+                      step="0.5"
+                      min="0"
+                      onChange={e => handleOvertimeChange('regularOtHours', Math.max(0, Number(e.target.value)))}
+                      className={`${INPUT_CLASS} tabular-nums`}
+                      placeholder="e.g. 5.0"
+                    />
                   </div>
                 </div>
 
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <label className="block text-xs font-bold text-[#0A2A5E]">
-                      Regular Overtime Hours
+                    <label className="block text-xs font-bold text-[#0A2A5E] dark:text-slate-200">
+                      Holiday Overtime Hours (200%)
                     </label>
-                    <span className="text-[11px] font-medium text-gray-500 tabular-nums">
-                      {overtime.regularOtHours} hrs × {formatMoney(overtimeResult.regularOtRate)} = {formatMoney(overtimeResult.regularOtAmount)}
+                    <span className="text-[11px] font-semibold text-indigo-700 dark:text-indigo-400 tabular-nums">
+                      2.0x · {formatMoney(overtimeResult.holidayOtRate)}/hr
                     </span>
                   </div>
                   <input
                     type="number"
-                    value={overtime.regularOtHours}
+                    value={overtime.holidayOtHours}
                     step="0.5"
                     min="0"
-                    onChange={e => handleOvertimeChange('regularOtHours', Math.max(0, Number(e.target.value)))}
-                    className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold text-[#0A2A5E] tabular-nums focus:ring-2 focus:ring-[#00B2FF] focus:bg-white outline-none transition-all"
-                    placeholder="e.g. 5.0"
+                    onChange={e => handleOvertimeChange('holidayOtHours', Math.max(0, Number(e.target.value)))}
+                    className={`${INPUT_CLASS} tabular-nums`}
+                    placeholder="e.g. 2.0"
                   />
                 </div>
-              </div>
-
-              {/* Holiday OT Hours (200%) */}
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label className="block text-xs font-bold text-[#0A2A5E]">
-                    Holiday Overtime Hours (200%)
-                  </label>
-                  <span className="text-[11px] font-semibold text-indigo-700 tabular-nums">
-                    2.0x · {formatMoney(overtimeResult.holidayOtRate)}/hr
-                  </span>
-                </div>
-                <input
-                  type="number"
-                  value={overtime.holidayOtHours}
-                  step="0.5"
-                  min="0"
-                  onChange={e => handleOvertimeChange('holidayOtHours', Math.max(0, Number(e.target.value)))}
-                  className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold text-[#0A2A5E] tabular-nums focus:ring-2 focus:ring-[#00B2FF] focus:bg-white outline-none transition-all"
-                  placeholder="e.g. 2.0"
-                />
-              </div>
-            </div>
-          )}
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           {/* Inline Input & Date Validation Warnings */}
           <AnimatePresence>
             {validationWarnings.length > 0 && (
               <motion.div
-                initial={{ opacity: 0, y: -6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.16 }}
+                initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                transition={{ type: 'spring', stiffness: 420, damping: 28 }}
                 role="alert"
-                className="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 space-y-1.5"
+                className="bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-500/30 rounded-2xl p-3.5 space-y-1.5"
               >
-                <div className="flex items-center gap-2 text-xs font-bold text-amber-900">
-                  <AlertTriangle size={14} className="text-amber-600 shrink-0" />
+                <div className="flex items-center gap-2 text-xs font-bold text-amber-900 dark:text-amber-200">
+                  <AlertTriangle size={14} className="text-amber-600 dark:text-amber-400 shrink-0" />
                   <span>Check inputs before finalizing</span>
                 </div>
-                <ul className="space-y-1 pl-5 list-disc text-xs text-amber-800">
+                <ul className="space-y-1 pl-5 list-disc text-xs text-amber-800 dark:text-amber-200/90">
                   {validationWarnings.map((msg, i) => (
                     <li key={i}>{msg}</li>
                   ))}
@@ -1129,34 +1185,52 @@ This amount will be included on your upcoming billing cycle. Please let us know 
               </motion.div>
             )}
           </AnimatePresence>
-        </div>
+        </motion.div>
       </aside>
 
       {/* RIGHT PANEL: Live Calculation Outputs */}
       <div className="lg:col-span-7 space-y-6">
         {/* Hero Settlement Card — Unified Proximity Deep Navy (#001736) */}
-        <div className="bg-[#001736] text-white p-6 sm:p-7 rounded-3xl border border-[#123666] shadow-md relative overflow-hidden">
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.28, ease: [0.2, 0, 0, 1] }}
+          className="bg-[#001736] dark:bg-[#091830] text-white p-6 sm:p-7 rounded-3xl border border-[#123666] dark:border-[#1B335C] shadow-md relative overflow-hidden"
+        >
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6 relative z-10">
-            <div className="space-y-1.5">
-              <p className="text-xs font-semibold text-[#00B2FF] tracking-wide">
-                {heroCategory}
-              </p>
-              <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white font-display text-balance">
-                {heroHeading}
-              </h2>
-              <p className="text-xs sm:text-sm text-sky-100/80 font-medium tabular-nums">
-                {mode === 'cancellation' &&
-                  `Plan ${formatMoney(cancellation.paymentAmount)} (${workingDaysBase} working days) · Worked: ${cancelResult.workingDaysWorked} days`}
-                {mode === 'proration' &&
-                  `Prior Plan: ${formatMoney(proration.currentPlanRate)} (${prorateResult.daysOnOldPlan} working days used) · Credit: ${formatMoney(prorateResult.remainingCredit)}`}
-                {mode === 'active_credit' &&
-                  `Plan ${formatMoney(activeCredit.planRatePaid)} (${workingDaysBase} working days) · Rate: ${formatMoney(activeCreditResult.effectiveUnitRate)}/${activeCredit.creditUnitType === 'Days' ? 'day' : 'hr'}`}
-                {mode === 'overtime' &&
-                  `Plan ${formatMoney(overtime.basePlanRate)} · Base Rate: ${formatMoney(overtimeResult.baseHourlyRate)}/hr (${overtime.shiftType})`}
-              </p>
-            </div>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={`hero-copy-${mode}`}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.16, ease: [0.2, 0, 0, 1] }}
+                className="space-y-1.5"
+              >
+                <p className="text-xs font-semibold text-[#00B2FF] tracking-wide">
+                  {heroCategory}
+                </p>
+                <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white font-display text-balance">
+                  {heroHeading}
+                </h2>
+                <p className="text-xs sm:text-sm text-sky-100/80 font-medium tabular-nums">
+                  {mode === 'cancellation' &&
+                    `Plan ${formatMoney(cancellation.paymentAmount)} (${workingDaysBase} working days) · Worked: ${cancelResult.workingDaysWorked} days`}
+                  {mode === 'proration' &&
+                    `Prior Plan: ${formatMoney(proration.currentPlanRate)} (${prorateResult.daysOnOldPlan} working days used) · Credit: ${formatMoney(prorateResult.remainingCredit)}`}
+                  {mode === 'active_credit' &&
+                    `Plan ${formatMoney(activeCredit.planRatePaid)} (${workingDaysBase} working days) · Rate: ${formatMoney(activeCreditResult.effectiveUnitRate)}/${activeCredit.creditUnitType === 'Days' ? 'day' : 'hr'}`}
+                  {mode === 'overtime' &&
+                    `Plan ${formatMoney(overtime.basePlanRate)} · Base Rate: ${formatMoney(overtimeResult.baseHourlyRate)}/hr (${overtime.shiftType})`}
+                </p>
+              </motion.div>
+            </AnimatePresence>
 
-            <div className="bg-[#06244C] border border-[#19437A] rounded-2xl p-4 sm:p-5 min-w-[220px] sm:min-w-[240px] text-right w-full sm:w-auto">
+            <motion.div
+              whileHover={{ scale: 1.02 }}
+              transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+              className="bg-[#06244C] dark:bg-[#0D2345] border border-[#19437A] dark:border-[#244B85] rounded-2xl p-4 sm:p-5 min-w-[220px] sm:min-w-[240px] text-right w-full sm:w-auto"
+            >
               <span className="text-xs font-semibold text-sky-200/80 block mb-1">
                 {heroAmountLabel}
               </span>
@@ -1174,67 +1248,80 @@ This amount will be included on your upcoming billing cycle. Please let us know 
               >
                 {heroSubtext}
               </span>
-            </div>
+            </motion.div>
           </div>
 
           <div className="my-5 border-t border-white/10" />
 
           {/* Timeline & Forward Memo */}
-          <div className="relative z-10 text-xs">
-            {mode === 'cancellation' && (
-              <div className="flex items-start gap-3">
-                <Info size={16} className="text-[#00B2FF] shrink-0 mt-0.5" />
-                <div className="space-y-1">
-                  <span className="font-bold text-white block">Cancellation Coverage Timeline</span>
-                  <p className="text-sky-100/80 leading-relaxed tabular-nums">
-                    Coverage period ran <strong className="text-white">{formatFriendlyDate(cancellation.coverageStart)} to {formatFriendlyDate(cancelResult.calculatedCoverageEnd)}</strong> ({workingDaysBase} working days basis). Last working day was <strong className="text-[#38B6FF]">{formatFriendlyDate(cancelResult.effectiveCoverageEnd)}</strong> ({cancelResult.workingDaysWorked} working days worked, {cancelResult.unusedWorkingDays} unused).
-                  </p>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={`hero-memo-${mode}`}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.16 }}
+              className="relative z-10 text-xs"
+            >
+              {mode === 'cancellation' && (
+                <div className="flex items-start gap-3">
+                  <Info size={16} className="text-[#00B2FF] shrink-0 mt-0.5" />
+                  <div className="space-y-1">
+                    <span className="font-bold text-white block">Cancellation Coverage Timeline</span>
+                    <p className="text-sky-100/80 leading-relaxed tabular-nums">
+                      Coverage period ran <strong className="text-white">{formatFriendlyDate(cancellation.coverageStart)} to {formatFriendlyDate(cancelResult.calculatedCoverageEnd)}</strong> ({workingDaysBase} working days basis). Last working day was <strong className="text-[#38B6FF]">{formatFriendlyDate(cancelResult.effectiveCoverageEnd)}</strong> ({cancelResult.workingDaysWorked} working days worked, {cancelResult.unusedWorkingDays} unused).
+                    </p>
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            {mode === 'proration' && (
-              <div className="flex items-start gap-3">
-                <Info size={16} className="text-[#00B2FF] shrink-0 mt-0.5" />
-                <div className="space-y-1">
-                  <span className="font-bold text-white block">Forward Coverage &amp; Recurring Billing Schedule</span>
-                  <p className="text-sky-100/80 leading-relaxed tabular-nums">
-                    Going forward, new plan coverage runs <strong className="text-white">{formatFriendlyDate(prorateResult.newCoverageStart)} to {formatFriendlyDate(prorateResult.newCoverageEnd)}</strong>, and recurring billing of <strong className="text-[#38B6FF]">{formatMoney(proration.newPlanRate)}</strong> begins on <strong className="text-white">{formatFriendlyDate(prorateResult.recurringBillingDate)}</strong> (two days before coverage ends).
-                  </p>
+              {mode === 'proration' && (
+                <div className="flex items-start gap-3">
+                  <Info size={16} className="text-[#00B2FF] shrink-0 mt-0.5" />
+                  <div className="space-y-1">
+                    <span className="font-bold text-white block">Forward Coverage &amp; Recurring Billing Schedule</span>
+                    <p className="text-sky-100/80 leading-relaxed tabular-nums">
+                      Going forward, new plan coverage runs <strong className="text-white">{formatFriendlyDate(prorateResult.newCoverageStart)} to {formatFriendlyDate(prorateResult.newCoverageEnd)}</strong>, and recurring billing of <strong className="text-[#38B6FF]">{formatMoney(proration.newPlanRate)}</strong> begins on <strong className="text-white">{formatFriendlyDate(prorateResult.recurringBillingDate)}</strong> (two days before coverage ends).
+                    </p>
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            {mode === 'active_credit' && (
-              <div className="flex items-start gap-3">
-                <Info size={16} className="text-[#00B2FF] shrink-0 mt-0.5" />
-                <div className="space-y-1">
-                  <span className="font-bold text-white block">Active Account Credit Summary</span>
-                  <p className="text-sky-100/80 leading-relaxed tabular-nums">
-                    Derived rate is <strong className="text-white">{formatMoney(activeCreditResult.dailyRate)}/day</strong> (<strong className="text-white">{formatMoney(activeCreditResult.baseHourlyRate)}/hr</strong> based on {activeCredit.shiftType} {activeCreditResult.shiftHours} hrs/shift). Crediting <strong className="text-[#38B6FF]">{activeCreditResult.quantity} {activeCredit.creditUnitType}</strong> payable via <strong className="text-emerald-300">{activeCredit.destination}</strong>.
-                  </p>
+              {mode === 'active_credit' && (
+                <div className="flex items-start gap-3">
+                  <Info size={16} className="text-[#00B2FF] shrink-0 mt-0.5" />
+                  <div className="space-y-1">
+                    <span className="font-bold text-white block">Active Account Credit Summary</span>
+                    <p className="text-sky-100/80 leading-relaxed tabular-nums">
+                      Derived rate is <strong className="text-white">{formatMoney(activeCreditResult.dailyRate)}/day</strong> (<strong className="text-white">{formatMoney(activeCreditResult.baseHourlyRate)}/hr</strong> based on {activeCredit.shiftType} {activeCreditResult.shiftHours} hrs/shift). Crediting <strong className="text-[#38B6FF]">{activeCreditResult.quantity} {activeCredit.creditUnitType}</strong> payable via <strong className="text-emerald-300">{activeCredit.destination}</strong>.
+                    </p>
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            {mode === 'overtime' && (
-              <div className="flex items-start gap-3">
-                <Info size={16} className="text-[#00B2FF] shrink-0 mt-0.5" />
-                <div className="space-y-1">
-                  <span className="font-bold text-white block">Overtime Rate Derivation</span>
-                  <p className="text-sky-100/80 leading-relaxed tabular-nums">
-                    Base hourly rate is <strong className="text-white">{formatMoney(overtimeResult.baseHourlyRate)}/hr</strong> ({formatMoney(overtime.basePlanRate)} ÷ {workingDaysBase} days ÷ {overtimeResult.shiftHours} hrs). Regular OT ({(overtime.regularOtRateType || '150%') === '100%' ? '100% Legacy' : '150%'}): <strong className="text-[#38B6FF]">{overtimeResult.regularOtHours} hrs @ {formatMoney(overtimeResult.regularOtRate)}/hr</strong>. Holiday OT: <strong className="text-[#38B6FF]">{overtimeResult.holidayOtHours} hrs @ {formatMoney(overtimeResult.holidayOtRate)}/hr (200%)</strong>.
-                  </p>
+              {mode === 'overtime' && (
+                <div className="flex items-start gap-3">
+                  <Info size={16} className="text-[#00B2FF] shrink-0 mt-0.5" />
+                  <div className="space-y-1">
+                    <span className="font-bold text-white block">Overtime Rate Derivation</span>
+                    <p className="text-sky-100/80 leading-relaxed tabular-nums">
+                      Base hourly rate is <strong className="text-white">{formatMoney(overtimeResult.baseHourlyRate)}/hr</strong> ({formatMoney(overtime.basePlanRate)} ÷ {workingDaysBase} days ÷ {overtimeResult.shiftHours} hrs). Regular OT ({(overtime.regularOtRateType || '150%') === '100%' ? '100% Legacy' : '150%'}): <strong className="text-[#38B6FF]">{overtimeResult.regularOtHours} hrs @ {formatMoney(overtimeResult.regularOtRate)}/hr</strong>. Holiday OT: <strong className="text-[#38B6FF]">{overtimeResult.holidayOtHours} hrs @ {formatMoney(overtimeResult.holidayOtRate)}/hr (200%)</strong>.
+                    </p>
+                  </div>
                 </div>
-              </div>
-            )}
-          </div>
-        </div>
+              )}
+            </motion.div>
+          </AnimatePresence>
+        </motion.div>
 
         {/* Live KPI Summary Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="bg-white p-4 rounded-2xl border border-gray-200/80">
-            <span className="text-[11px] font-semibold text-gray-500 block">
+          <motion.div
+            whileHover={{ y: -2 }}
+            transition={{ type: 'spring', stiffness: 450, damping: 28 }}
+            className="bg-white dark:bg-[#0B1B36] p-4 rounded-2xl border border-gray-200/80 dark:border-[#1B335C]"
+          >
+            <span className="text-[11px] font-semibold text-gray-500 dark:text-slate-400 block">
               {mode === 'cancellation'
                 ? 'Daily Pro-Rate'
                 : mode === 'proration'
@@ -1243,20 +1330,24 @@ This amount will be included on your upcoming billing cycle. Please let us know 
                     ? 'Derived Rate'
                     : 'Base Hourly Rate'}
             </span>
-            <span className="text-lg font-bold text-[#0A2A5E] block mt-1 font-display tabular-nums">
+            <span className="text-lg font-bold text-[#0A2A5E] dark:text-white block mt-1 font-display tabular-nums">
               {mode === 'cancellation' && formatMoney(cancelResult.dailyRate)}
               {mode === 'proration' && formatMoney(prorateResult.currentDailyRate)}
               {mode === 'active_credit' &&
                 `${formatMoney(activeCreditResult.effectiveUnitRate)}/${activeCredit.creditUnitType === 'Days' ? 'd' : 'h'}`}
               {mode === 'overtime' && `${formatMoney(overtimeResult.baseHourlyRate)}/hr`}
             </span>
-            <span className="text-[11px] font-medium text-[#006AC1] mt-0.5 block">
+            <span className="text-[11px] font-medium text-[#006AC1] dark:text-[#38B6FF] mt-0.5 block">
               {mode === 'overtime' ? `${overtime.shiftType} basis` : `${workingDaysBase} working days`}
             </span>
-          </div>
+          </motion.div>
 
-          <div className="bg-white p-4 rounded-2xl border border-gray-200/80">
-            <span className="text-[11px] font-semibold text-gray-500 block">
+          <motion.div
+            whileHover={{ y: -2 }}
+            transition={{ type: 'spring', stiffness: 450, damping: 28 }}
+            className="bg-white dark:bg-[#0B1B36] p-4 rounded-2xl border border-gray-200/80 dark:border-[#1B335C]"
+          >
+            <span className="text-[11px] font-semibold text-gray-500 dark:text-slate-400 block">
               {mode === 'cancellation'
                 ? 'Days Worked'
                 : mode === 'proration'
@@ -1265,19 +1356,23 @@ This amount will be included on your upcoming billing cycle. Please let us know 
                     ? 'Units Credited'
                     : `Regular OT (${(overtime.regularOtRateType || '150%') === '100%' ? '1.0x' : '1.5x'})`}
             </span>
-            <span className="text-lg font-bold text-[#0A2A5E] block mt-1 font-display tabular-nums">
+            <span className="text-lg font-bold text-[#0A2A5E] dark:text-white block mt-1 font-display tabular-nums">
               {mode === 'cancellation' && `${cancelResult.workingDaysWorked} days`}
               {mode === 'proration' && `${prorateResult.daysOnOldPlan} days`}
               {mode === 'active_credit' && `${activeCreditResult.quantity} ${activeCredit.creditUnitType.toLowerCase()}`}
               {mode === 'overtime' && `${overtimeResult.regularOtHours} hrs`}
             </span>
-            <span className="text-[11px] font-medium text-emerald-700 mt-0.5 block tabular-nums">
+            <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400 mt-0.5 block tabular-nums">
               {mode === 'overtime' ? formatMoney(overtimeResult.regularOtAmount) : 'Mon–Fri basis'}
             </span>
-          </div>
+          </motion.div>
 
-          <div className="bg-white p-4 rounded-2xl border border-gray-200/80">
-            <span className="text-[11px] font-semibold text-gray-500 block">
+          <motion.div
+            whileHover={{ y: -2 }}
+            transition={{ type: 'spring', stiffness: 450, damping: 28 }}
+            className="bg-white dark:bg-[#0B1B36] p-4 rounded-2xl border border-gray-200/80 dark:border-[#1B335C]"
+          >
+            <span className="text-[11px] font-semibold text-gray-500 dark:text-slate-400 block">
               {mode === 'cancellation'
                 ? 'Earned Usage'
                 : mode === 'proration'
@@ -1286,50 +1381,63 @@ This amount will be included on your upcoming billing cycle. Please let us know 
                     ? 'Gross Credit'
                     : 'Holiday OT (2.0x)'}
             </span>
-            <span className="text-lg font-bold text-[#0A2A5E] block mt-1 font-display tabular-nums">
+            <span className="text-lg font-bold text-[#0A2A5E] dark:text-white block mt-1 font-display tabular-nums">
               {mode === 'cancellation' && formatMoney(cancelResult.planUsedAmount)}
               {mode === 'proration' && formatMoney(prorateResult.remainingCredit)}
               {mode === 'active_credit' && formatMoney(activeCreditResult.grossCredit)}
               {mode === 'overtime' && `${overtimeResult.holidayOtHours} hrs`}
             </span>
-            <span className="text-[11px] font-medium text-gray-500 mt-0.5 block tabular-nums">
+            <span className="text-[11px] font-medium text-gray-500 dark:text-slate-400 mt-0.5 block tabular-nums">
               {mode === 'cancellation' && 'Plan used cost'}
               {mode === 'proration' && 'Applied to new plan'}
               {mode === 'active_credit' && 'Before deductions'}
               {mode === 'overtime' && formatMoney(overtimeResult.holidayOtAmount)}
             </span>
-          </div>
+          </motion.div>
 
-          <div className="bg-white p-4 rounded-2xl border border-gray-200/80">
-            <span className="text-[11px] font-semibold text-gray-500 block">
+          <motion.div
+            whileHover={{ y: -2 }}
+            transition={{ type: 'spring', stiffness: 450, damping: 28 }}
+            className="bg-white dark:bg-[#0B1B36] p-4 rounded-2xl border border-gray-200/80 dark:border-[#1B335C]"
+          >
+            <span className="text-[11px] font-semibold text-gray-500 dark:text-slate-400 block">
               {heroAmountLabel}
             </span>
             <span
               className={`text-lg font-bold block mt-1 font-display tabular-nums ${
-                isPositiveRefund ? 'text-emerald-700' : 'text-[#006AC1]'
+                isPositiveRefund
+                  ? 'text-emerald-700 dark:text-emerald-400'
+                  : 'text-[#006AC1] dark:text-[#38B6FF]'
               }`}
             >
               {formatMoney(heroAmount)}
             </span>
             <span
               className={`text-[11px] font-medium mt-0.5 block truncate ${
-                isPositiveRefund ? 'text-emerald-700' : 'text-[#006AC1]'
+                isPositiveRefund
+                  ? 'text-emerald-700 dark:text-emerald-400'
+                  : 'text-[#006AC1] dark:text-[#38B6FF]'
               }`}
             >
               {heroSubtext}
             </span>
-          </div>
+          </motion.div>
         </div>
 
         {/* Itemized Audit Breakdown Table */}
-        <div className="bg-white rounded-3xl p-6 sm:p-7 border border-gray-200/80 shadow-xs space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-4">
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.28, delay: 0.05, ease: [0.2, 0, 0, 1] }}
+          className="bg-white dark:bg-[#0B1B36] rounded-3xl p-6 sm:p-7 border border-gray-200/80 dark:border-[#1B335C] shadow-xs space-y-4"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 dark:border-[#1B335C] pb-4">
             <div>
-              <h3 className="text-sm font-bold text-[#0A2A5E] flex items-center gap-2 font-display">
-                <ListChecks size={16} className="text-[#006AC1]" />
+              <h3 className="text-sm font-bold text-[#0A2A5E] dark:text-white flex items-center gap-2 font-display">
+                <ListChecks size={16} className="text-[#006AC1] dark:text-[#38B6FF]" />
                 <span>Itemized Tie-Up Audit Breakdown</span>
               </h3>
-              <p className="text-xs text-gray-500 mt-0.5">
+              <p className="text-xs text-gray-500 dark:text-slate-400 mt-0.5">
                 {mode === 'cancellation' && 'Line-by-line calculation for contract cancellation settlement'}
                 {mode === 'proration' && `Line-by-line calculation for ${prorationDirectionLabel.toLowerCase()} proration`}
                 {mode === 'active_credit' && 'Line-by-line calculation for active plan credit or refund'}
@@ -1338,442 +1446,476 @@ This amount will be included on your upcoming billing cycle. Please let us know 
             </div>
 
             <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
-              <button
+              <motion.button
                 type="button"
+                whileHover={{ scale: 1.03, y: -1 }}
+                whileTap={{ scale: 0.95 }}
+                transition={{ type: 'spring', stiffness: 450, damping: 26 }}
                 onClick={handleSaveCurrentScenario}
                 className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   savedFeedback
-                    ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
-                    : 'bg-gray-50 hover:bg-gray-100 border-gray-200 text-[#0A2A5E]'
+                    ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-500/40 text-emerald-800 dark:text-emerald-300'
+                    : 'bg-gray-50 dark:bg-[#08152B] hover:bg-gray-100 dark:hover:bg-[#10264B] border-gray-200 dark:border-[#1F3A68] text-[#0A2A5E] dark:text-slate-100'
                 }`}
                 title="Save current inputs to your Scenario Matrix"
               >
-                {savedFeedback ? <Check size={14} className="text-emerald-600" /> : <BookmarkPlus size={14} className="text-[#006AC1]" />}
+                {savedFeedback ? <Check size={14} className="text-emerald-600 dark:text-emerald-400" /> : <BookmarkPlus size={14} className="text-[#006AC1] dark:text-[#38B6FF]" />}
                 <span>{savedFeedback ? 'Saved' : 'Save Scenario'}</span>
-              </button>
+              </motion.button>
 
-              <button
+              <motion.button
                 type="button"
+                whileHover={{ scale: 1.03, y: -1 }}
+                whileTap={{ scale: 0.95 }}
+                transition={{ type: 'spring', stiffness: 450, damping: 26 }}
                 onClick={() => exportCurrentCalculationToXLSX(mode, cancellation, proration, activeCredit, overtime)}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-950/80 border border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 title="Export this settlement breakdown to Excel (.xlsx)"
               >
-                <FileSpreadsheet size={14} className="text-emerald-700" />
+                <FileSpreadsheet size={14} className="text-emerald-700 dark:text-emerald-400" />
                 <span>Export (.xlsx)</span>
-              </button>
+              </motion.button>
 
-              <button
+              <motion.button
                 type="button"
+                whileHover={{ scale: 1.03, y: -1 }}
+                whileTap={{ scale: 0.95 }}
+                transition={{ type: 'spring', stiffness: 450, damping: 26 }}
                 onClick={handleCopyEmail}
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#006AC1] hover:bg-[#0057A3] text-white text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 title="Copy Client Tie-Up Message"
               >
                 {copied ? <Check size={14} /> : <Copy size={14} />}
                 <span>{copied ? 'Copied' : 'Copy Message'}</span>
-              </button>
+              </motion.button>
             </div>
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="bg-gray-50 border-b border-gray-200 text-gray-500 font-semibold">
-                  <th className="py-2.5 px-3">Calculation Step</th>
-                  <th className="py-2.5 px-3 text-center">Metric / Basis</th>
-                  <th className="py-2.5 px-3 text-right">Amount</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100 tabular-nums">
-                {/* 1. CANCELLATION AUDIT ROWS */}
-                {mode === 'cancellation' && (
-                  <>
-                    <tr className="hover:bg-gray-50/60 transition-colors">
-                      <td className="py-2.5 px-3">
-                        <span className="font-semibold text-[#0A2A5E] block">1. Plan Paid Retainer</span>
-                        <span className="text-[11px] text-gray-500 block">
-                          Coverage period: {formatFriendlyDate(cancellation.coverageStart)} → {formatFriendlyDate(cancelResult.calculatedCoverageEnd)}
-                        </span>
-                      </td>
-                      <td className="py-2.5 px-3 text-center font-semibold text-gray-700">{workingDaysBase} working days</td>
-                      <td className="py-2.5 px-3 text-right font-bold text-gray-800">{formatMoney(cancellation.paymentAmount)}</td>
-                    </tr>
-                    <tr className="hover:bg-gray-50/60 transition-colors">
-                      <td className="py-2.5 px-3">
-                        <span className="font-semibold text-[#0A2A5E] block">2. Daily Pro-Rate</span>
-                        <span className="text-[11px] text-gray-500 block">
-                          {formatMoney(cancellation.paymentAmount)} ÷ {workingDaysBase} working days
-                        </span>
-                      </td>
-                      <td className="py-2.5 px-3 text-center text-gray-500">Per working day</td>
-                      <td className="py-2.5 px-3 text-right font-bold text-gray-800">{formatMoney(cancelResult.dailyRate)}/day</td>
-                    </tr>
-                    <tr className="hover:bg-gray-50/60 transition-colors">
-                      <td className="py-2.5 px-3">
-                        <span className="font-semibold text-[#0A2A5E] block">3. Last Working Day &amp; Service Period</span>
-                        <span className="text-[11px] text-gray-500 block">
-                          {formatFriendlyDate(cancellation.coverageStart)} → {formatFriendlyDate(cancelResult.effectiveCoverageEnd)}
-                        </span>
-                      </td>
-                      <td className="py-2.5 px-3 text-center font-bold text-[#006AC1]">
-                        {cancelResult.workingDaysWorked} working days
-                      </td>
-                      <td className="py-2.5 px-3 text-right font-semibold text-gray-700">
-                        {formatFriendlyDate(cancelResult.effectiveCoverageEnd)}
-                      </td>
-                    </tr>
-                    <tr className="bg-[#F0F8FF]/70">
-                      <td className="py-3 px-3">
-                        <span className="font-bold text-[#006AC1] block">4. Plan Used (Earned Revenue)</span>
-                        <span className="text-[11px] text-gray-600 block">
-                          {formatMoney(cancelResult.dailyRate)}/day × {cancelResult.workingDaysWorked} days worked
-                        </span>
-                      </td>
-                      <td className="py-3 px-3 text-center font-bold text-[#006AC1]">
-                        {cancelResult.workingDaysWorked} days used
-                      </td>
-                      <td className="py-3 px-3 text-right font-bold text-[#0A2A5E]">
-                        {formatMoney(cancelResult.planUsedAmount)}
-                      </td>
-                    </tr>
-                    <tr className="hover:bg-gray-50/60 transition-colors">
-                      <td className="py-2.5 px-3">
-                        <span className="font-semibold text-[#0A2A5E] block">5. Gross Unused Balance</span>
-                        <span className="text-[11px] text-gray-500 block">
-                          {formatMoney(cancellation.paymentAmount)} − {formatMoney(cancelResult.planUsedAmount)}
-                        </span>
-                      </td>
-                      <td className="py-2.5 px-3 text-center text-gray-500">{cancelResult.unusedWorkingDays} unused days</td>
-                      <td className="py-2.5 px-3 text-right font-bold text-emerald-700">{formatMoney(cancelResult.grossRefund)}</td>
-                    </tr>
-
-                    {cancellation.processingFee > 0 && (
-                      <tr className="hover:bg-gray-50/60 transition-colors">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.table
+                key={`audit-table-${mode}`}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.16, ease: [0.2, 0, 0, 1] }}
+                className="w-full text-left text-xs"
+              >
+                <thead>
+                  <tr className="bg-gray-50 dark:bg-[#08152B] border-b border-gray-200 dark:border-[#1B335C] text-gray-500 dark:text-slate-400 font-semibold">
+                    <th className="py-2.5 px-3">Calculation Step</th>
+                    <th className="py-2.5 px-3 text-center">Metric / Basis</th>
+                    <th className="py-2.5 px-3 text-right">Amount</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100 dark:divide-[#162B4D] tabular-nums">
+                  {/* 1. CANCELLATION AUDIT ROWS */}
+                  {mode === 'cancellation' && (
+                    <>
+                      <tr className="hover:bg-gray-50/60 dark:hover:bg-white/[0.02] transition-colors">
                         <td className="py-2.5 px-3">
-                          <span className="font-semibold text-[#0A2A5E] block">6. Less: Processing Fee</span>
-                          <span className="text-[11px] text-gray-500 block">Merchant / transaction processing deduction</span>
+                          <span className="font-semibold text-[#0A2A5E] dark:text-slate-100 block">1. Plan Paid Retainer</span>
+                          <span className="text-[11px] text-gray-500 dark:text-slate-400 block">
+                            Coverage period: {formatFriendlyDate(cancellation.coverageStart)} → {formatFriendlyDate(cancelResult.calculatedCoverageEnd)}
+                          </span>
                         </td>
-                        <td className="py-2.5 px-3 text-center text-gray-500">Fee</td>
-                        <td className="py-2.5 px-3 text-right font-bold text-rose-600">−{formatMoney(cancellation.processingFee)}</td>
+                        <td className="py-2.5 px-3 text-center font-semibold text-gray-700 dark:text-slate-300">{workingDaysBase} working days</td>
+                        <td className="py-2.5 px-3 text-right font-bold text-gray-800 dark:text-slate-100">{formatMoney(cancellation.paymentAmount)}</td>
                       </tr>
-                    )}
-
-                    {cancellation.creditsOnFile > 0 && (
-                      <tr className="hover:bg-gray-50/60 transition-colors">
+                      <tr className="hover:bg-gray-50/60 dark:hover:bg-white/[0.02] transition-colors">
                         <td className="py-2.5 px-3">
-                          <span className="font-semibold text-[#0A2A5E] block">7. Applied Credits on File</span>
-                          <span className="text-[11px] text-gray-500 block">Existing account credit offset</span>
+                          <span className="font-semibold text-[#0A2A5E] dark:text-slate-100 block">2. Daily Pro-Rate</span>
+                          <span className="text-[11px] text-gray-500 dark:text-slate-400 block">
+                            {formatMoney(cancellation.paymentAmount)} ÷ {workingDaysBase} working days
+                          </span>
                         </td>
-                        <td className="py-2.5 px-3 text-center text-gray-500">Credit</td>
-                        <td className="py-2.5 px-3 text-right font-bold text-emerald-700">−{formatMoney(cancellation.creditsOnFile)}</td>
+                        <td className="py-2.5 px-3 text-center text-gray-500 dark:text-slate-400">Per working day</td>
+                        <td className="py-2.5 px-3 text-right font-bold text-gray-800 dark:text-slate-100">{formatMoney(cancelResult.dailyRate)}/day</td>
                       </tr>
-                    )}
-
-                    <tr className="font-bold text-sm border-t-2 border-gray-200 bg-gray-50/70">
-                      <td className="py-3 px-3">
-                        <span className="text-[#0A2A5E] block">
-                          {cancelResult.refundToClient > 0 ? 'Final Refund Owed to Client' : 'Final Balance Due from Client'}
-                        </span>
-                        <span className="text-[11px] text-gray-500 font-normal block">
-                          {formatMoney(cancelResult.grossRefund)} − {formatMoney(cancellation.processingFee || 0)}
-                          {cancellation.creditsOnFile > 0 ? ` − ${formatMoney(cancellation.creditsOnFile)}` : ''}
-                        </span>
-                      </td>
-                      <td className="py-3 px-3 text-center text-xs font-bold text-gray-500">Final</td>
-                      <td className={`py-3 px-3 text-right text-base font-black ${cancelResult.refundToClient > 0 ? 'text-emerald-700' : 'text-[#006AC1]'}`}>
-                        {formatMoney(cancelResult.refundToClient > 0 ? cancelResult.refundToClient : cancelResult.paymentDue)}
-                      </td>
-                    </tr>
-                  </>
-                )}
-
-                {/* 2. PRORATION AUDIT ROWS */}
-                {mode === 'proration' && (
-                  <>
-                    <tr className="hover:bg-gray-50/60 transition-colors">
-                      <td className="py-2.5 px-3">
-                        <span className="font-semibold text-[#0A2A5E] block">1. Prior Plan Paid</span>
-                        <span className="text-[11px] text-gray-500 block">
-                          Coverage: {formatFriendlyDate(proration.coverageStart)} → {formatFriendlyDate(prorateResult.calculatedCoverageEnd)} ({workingDaysBase} working days)
-                        </span>
-                      </td>
-                      <td className="py-2.5 px-3 text-center font-semibold text-gray-700">{workingDaysBase} working days</td>
-                      <td className="py-2.5 px-3 text-right font-bold text-gray-800">{formatMoney(proration.currentPlanRate)}</td>
-                    </tr>
-                    <tr className="hover:bg-gray-50/60 transition-colors">
-                      <td className="py-2.5 px-3">
-                        <span className="font-semibold text-[#0A2A5E] block">2. Prior Plan Daily Pro-Rate</span>
-                        <span className="text-[11px] text-gray-500 block">
-                          {formatMoney(proration.currentPlanRate)} ÷ {workingDaysBase} working days
-                        </span>
-                      </td>
-                      <td className="py-2.5 px-3 text-center text-gray-500">Per working day</td>
-                      <td className="py-2.5 px-3 text-right font-bold text-gray-800">{formatMoney(prorateResult.currentDailyRate)}/day</td>
-                    </tr>
-                    <tr className="hover:bg-gray-50/60 transition-colors">
-                      <td className="py-2.5 px-3">
-                        <span className="font-semibold text-[#0A2A5E] block">3. Prior Plan Used Period</span>
-                        <span className="text-[11px] text-gray-500 block">
-                          {formatFriendlyDate(proration.coverageStart)} to {formatFriendlyDate(addDays(parseLocalDate(proration.planChangeEffectiveDate), -1))} ({prorateResult.daysOnOldPlan} working days)
-                        </span>
-                      </td>
-                      <td className="py-2.5 px-3 text-center font-bold text-[#006AC1]">{prorateResult.daysOnOldPlan} working days</td>
-                      <td className="py-2.5 px-3 text-right font-bold text-[#0A2A5E]">{formatMoney(prorateResult.oldPlanUsageValue)}</td>
-                    </tr>
-                    <tr className="bg-[#F0F8FF]/70">
-                      <td className="py-2.5 px-3 font-bold text-[#006AC1]">4. Remaining Unused Plan Credit</td>
-                      <td className="py-2.5 px-3 text-center text-gray-600">
-                        {formatMoney(proration.currentPlanRate)} − {formatMoney(prorateResult.oldPlanUsageValue)}
-                      </td>
-                      <td className="py-2.5 px-3 text-right font-bold text-emerald-700">{formatMoney(prorateResult.remainingCredit)}</td>
-                    </tr>
-                    <tr className="hover:bg-gray-50/60 transition-colors">
-                      <td className="py-2.5 px-3 text-gray-700 font-semibold">5. New Plan Rate</td>
-                      <td className="py-2.5 px-3 text-center text-gray-500">New cycle</td>
-                      <td className="py-2.5 px-3 text-right font-bold text-gray-800">{formatMoney(proration.newPlanRate)}</td>
-                    </tr>
-                    <tr className="hover:bg-gray-50/60 transition-colors">
-                      <td className="py-2.5 px-3 text-gray-700 font-semibold">6. Less: Remaining Credit Applied</td>
-                      <td className="py-2.5 px-3 text-center text-emerald-700 font-semibold">Credit offset</td>
-                      <td className="py-2.5 px-3 text-right font-bold text-emerald-700">−{formatMoney(prorateResult.remainingCredit)}</td>
-                    </tr>
-                    {proration.creditsOnFile > 0 && (
-                      <tr className="hover:bg-gray-50/60 transition-colors">
-                        <td className="py-2.5 px-3 text-gray-700">7. Less: Applied Credits on File</td>
-                        <td className="py-2.5 px-3 text-center text-gray-500">Credit balance</td>
-                        <td className="py-2.5 px-3 text-right font-bold text-emerald-700">−{formatMoney(proration.creditsOnFile)}</td>
-                      </tr>
-                    )}
-                    <tr className="font-bold text-sm border-t-2 border-gray-200 bg-gray-50/70">
-                      <td className="py-3 px-3 text-[#0A2A5E]">
-                        {prorateResult.refundToClient > 0
-                          ? 'Remaining Client Credit / Refund'
-                          : 'One-Time Adjustment After Credit Applied'}
-                      </td>
-                      <td className="py-3 px-3 text-center text-xs font-bold text-gray-500">Final</td>
-                      <td className={`py-3 px-3 text-right text-base font-black ${prorateResult.refundToClient > 0 ? 'text-emerald-700' : 'text-[#006AC1]'}`}>
-                        {formatMoney(prorateResult.refundToClient > 0 ? prorateResult.refundToClient : prorateResult.oneTimeInvoiceAmount)}
-                      </td>
-                    </tr>
-                  </>
-                )}
-
-                {/* 3. ACTIVE CREDIT AUDIT ROWS */}
-                {mode === 'active_credit' && (
-                  <>
-                    <tr className="hover:bg-gray-50/60 transition-colors">
-                      <td className="py-2.5 px-3">
-                        <span className="font-semibold text-[#0A2A5E] block">1. Base Plan Rate &amp; Cycle Basis</span>
-                        <span className="text-[11px] text-gray-500 block">
-                          {formatMoney(activeCredit.planRatePaid)} ÷ {workingDaysBase} working days in cycle
-                        </span>
-                      </td>
-                      <td className="py-2.5 px-3 text-center font-semibold text-gray-700">{workingDaysBase} working days</td>
-                      <td className="py-2.5 px-3 text-right font-bold text-gray-800">{formatMoney(activeCredit.planRatePaid)}</td>
-                    </tr>
-                    <tr className="hover:bg-gray-50/60 transition-colors">
-                      <td className="py-2.5 px-3">
-                        <span className="font-semibold text-[#0A2A5E] block">2. Derived Daily Rate</span>
-                        <span className="text-[11px] text-gray-500 block">
-                          {formatMoney(activeCredit.planRatePaid)} ÷ {workingDaysBase} days
-                        </span>
-                      </td>
-                      <td className="py-2.5 px-3 text-center text-gray-500">Per working day</td>
-                      <td className="py-2.5 px-3 text-right font-bold text-gray-800">{formatMoney(activeCreditResult.dailyRate)}/day</td>
-                    </tr>
-                    <tr className="hover:bg-gray-50/60 transition-colors">
-                      <td className="py-2.5 px-3">
-                        <span className="font-semibold text-[#0A2A5E] block">3. Derived Base Hourly Rate</span>
-                        <span className="text-[11px] text-gray-500 block">
-                          {formatMoney(activeCreditResult.dailyRate)} ÷ {activeCreditResult.shiftHours} hrs ({activeCredit.shiftType})
-                        </span>
-                      </td>
-                      <td className="py-2.5 px-3 text-center font-semibold text-[#006AC1]">{activeCreditResult.shiftHours} hrs/shift</td>
-                      <td className="py-2.5 px-3 text-right font-bold text-[#0A2A5E]">{formatMoney(activeCreditResult.baseHourlyRate)}/hr</td>
-                    </tr>
-                    <tr className="bg-[#F0F8FF]/70">
-                      <td className="py-2.5 px-3 font-bold text-[#006AC1]">4. Gross Adjustment Valuation</td>
-                      <td className="py-2.5 px-3 text-center text-[#006AC1] font-semibold">
-                        {activeCreditResult.quantity} {activeCredit.creditUnitType.toLowerCase()} × {formatMoney(activeCreditResult.effectiveUnitRate)}
-                      </td>
-                      <td className="py-2.5 px-3 text-right font-bold text-emerald-700">{formatMoney(activeCreditResult.grossCredit)}</td>
-                    </tr>
-
-                    {activeCreditResult.processingFee > 0 && (
-                      <tr className="hover:bg-gray-50/60 transition-colors">
+                      <tr className="hover:bg-gray-50/60 dark:hover:bg-white/[0.02] transition-colors">
                         <td className="py-2.5 px-3">
-                          <span className="font-semibold text-[#0A2A5E] block">5. Less: Processing Fee</span>
-                          <span className="text-[11px] text-gray-500 block">Merchant or administrative processing deduction</span>
+                          <span className="font-semibold text-[#0A2A5E] dark:text-slate-100 block">3. Last Working Day &amp; Service Period</span>
+                          <span className="text-[11px] text-gray-500 dark:text-slate-400 block">
+                            {formatFriendlyDate(cancellation.coverageStart)} → {formatFriendlyDate(cancelResult.effectiveCoverageEnd)}
+                          </span>
                         </td>
-                        <td className="py-2.5 px-3 text-center text-gray-500">Fee</td>
-                        <td className="py-2.5 px-3 text-right font-bold text-rose-600">−{formatMoney(activeCreditResult.processingFee)}</td>
+                        <td className="py-2.5 px-3 text-center font-bold text-[#006AC1] dark:text-[#38B6FF]">
+                          {cancelResult.workingDaysWorked} working days
+                        </td>
+                        <td className="py-2.5 px-3 text-right font-semibold text-gray-700 dark:text-slate-300">
+                          {formatFriendlyDate(cancelResult.effectiveCoverageEnd)}
+                        </td>
                       </tr>
-                    )}
+                      <tr className="bg-[#F0F8FF]/70 dark:bg-[#0F2A4F]/55">
+                        <td className="py-3 px-3">
+                          <span className="font-bold text-[#006AC1] dark:text-[#38B6FF] block">4. Plan Used (Earned Revenue)</span>
+                          <span className="text-[11px] text-gray-600 dark:text-slate-300 block">
+                            {formatMoney(cancelResult.dailyRate)}/day × {cancelResult.workingDaysWorked} days worked
+                          </span>
+                        </td>
+                        <td className="py-3 px-3 text-center font-bold text-[#006AC1] dark:text-[#38B6FF]">
+                          {cancelResult.workingDaysWorked} days used
+                        </td>
+                        <td className="py-3 px-3 text-right font-bold text-[#0A2A5E] dark:text-white">
+                          {formatMoney(cancelResult.planUsedAmount)}
+                        </td>
+                      </tr>
+                      <tr className="hover:bg-gray-50/60 dark:hover:bg-white/[0.02] transition-colors">
+                        <td className="py-2.5 px-3">
+                          <span className="font-semibold text-[#0A2A5E] dark:text-slate-100 block">5. Gross Unused Balance</span>
+                          <span className="text-[11px] text-gray-500 dark:text-slate-400 block">
+                            {formatMoney(cancellation.paymentAmount)} − {formatMoney(cancelResult.planUsedAmount)}
+                          </span>
+                        </td>
+                        <td className="py-2.5 px-3 text-center text-gray-500 dark:text-slate-400">{cancelResult.unusedWorkingDays} unused days</td>
+                        <td className="py-2.5 px-3 text-right font-bold text-emerald-700 dark:text-emerald-400">{formatMoney(cancelResult.grossRefund)}</td>
+                      </tr>
 
-                    <tr className="font-bold text-sm border-t-2 border-gray-200 bg-gray-50/70">
-                      <td className="py-3 px-3 text-[#0A2A5E]">
-                        Final Credit / Refund Due
-                        <span className="text-[11px] text-gray-500 font-normal block">
-                          Destination: {activeCredit.destination}
-                        </span>
-                      </td>
-                      <td className="py-3 px-3 text-center text-xs font-bold text-gray-500">Final</td>
-                      <td className="py-3 px-3 text-right text-base text-emerald-700 font-black">
-                        {formatMoney(activeCreditResult.netCreditRefund)}
-                      </td>
-                    </tr>
-                  </>
-                )}
+                      {cancellation.processingFee > 0 && (
+                        <tr className="hover:bg-gray-50/60 dark:hover:bg-white/[0.02] transition-colors">
+                          <td className="py-2.5 px-3">
+                            <span className="font-semibold text-[#0A2A5E] dark:text-slate-100 block">6. Less: Processing Fee</span>
+                            <span className="text-[11px] text-gray-500 dark:text-slate-400 block">Merchant / transaction processing deduction</span>
+                          </td>
+                          <td className="py-2.5 px-3 text-center text-gray-500 dark:text-slate-400">Fee</td>
+                          <td className="py-2.5 px-3 text-right font-bold text-rose-600 dark:text-rose-400">−{formatMoney(cancellation.processingFee)}</td>
+                        </tr>
+                      )}
 
-                {/* 4. OVERTIME AUDIT ROWS */}
-                {mode === 'overtime' && (
-                  <>
-                    <tr className="hover:bg-gray-50/60 transition-colors">
-                      <td className="py-2.5 px-3">
-                        <span className="font-semibold text-[#0A2A5E] block">1. Base Plan Rate &amp; Shift Basis</span>
-                        <span className="text-[11px] text-gray-500 block">
-                          {formatMoney(overtime.basePlanRate)} ÷ {workingDaysBase} days ÷ {overtimeResult.shiftHours} hrs ({overtime.shiftType})
-                        </span>
-                      </td>
-                      <td className="py-2.5 px-3 text-center font-semibold text-gray-700">{workingDaysBase}d · {overtimeResult.shiftHours}h shift</td>
-                      <td className="py-2.5 px-3 text-right font-bold text-gray-800">{formatMoney(overtimeResult.baseHourlyRate)}/hr</td>
-                    </tr>
-                    <tr className="hover:bg-gray-50/60 transition-colors">
-                      <td className="py-2.5 px-3">
-                        <span className="font-semibold text-[#0A2A5E] block">
-                          2. Regular OT Hourly Rate ({(overtime.regularOtRateType || '150%') === '100%' ? '100% Legacy' : '150% Standard'})
-                        </span>
-                        <span className="text-[11px] text-gray-500 block">
-                          {formatMoney(overtimeResult.baseHourlyRate)} × {overtimeResult.regularOtMultiplier} multiplier
-                        </span>
-                      </td>
-                      <td className="py-2.5 px-3 text-center text-gray-500">
-                        {(overtime.regularOtRateType || '150%') === '100%' ? '1.0x Base' : '1.5x Multiplier'}
-                      </td>
-                      <td className="py-2.5 px-3 text-right font-bold text-gray-800">{formatMoney(overtimeResult.regularOtRate)}/hr</td>
-                    </tr>
-                    <tr className="bg-[#F0F8FF]/70">
-                      <td className="py-2.5 px-3">
-                        <span className="font-bold text-[#006AC1] block">3. Regular Overtime Total</span>
-                        <span className="text-[11px] text-gray-600 block">
-                          {overtimeResult.regularOtHours} hrs × {formatMoney(overtimeResult.regularOtRate)}/hr
-                        </span>
-                      </td>
-                      <td className="py-2.5 px-3 text-center font-bold text-[#006AC1]">
-                        {overtimeResult.regularOtHours} hrs
-                      </td>
-                      <td className="py-2.5 px-3 text-right font-bold text-[#0A2A5E]">{formatMoney(overtimeResult.regularOtAmount)}</td>
-                    </tr>
-                    <tr className="hover:bg-gray-50/60 transition-colors">
-                      <td className="py-2.5 px-3">
-                        <span className="font-semibold text-[#0A2A5E] block">4. Holiday OT Hourly Rate (200%)</span>
-                        <span className="text-[11px] text-gray-500 block">
-                          {formatMoney(overtimeResult.baseHourlyRate)} × 2.0 multiplier
-                        </span>
-                      </td>
-                      <td className="py-2.5 px-3 text-center text-gray-500">2.0x Multiplier</td>
-                      <td className="py-2.5 px-3 text-right font-bold text-gray-800">{formatMoney(overtimeResult.holidayOtRate)}/hr</td>
-                    </tr>
-                    <tr className="bg-indigo-50/50">
-                      <td className="py-2.5 px-3">
-                        <span className="font-bold text-indigo-800 block">5. Holiday Overtime Total</span>
-                        <span className="text-[11px] text-gray-600 block">
-                          {overtimeResult.holidayOtHours} hrs × {formatMoney(overtimeResult.holidayOtRate)}/hr
-                        </span>
-                      </td>
-                      <td className="py-2.5 px-3 text-center font-bold text-indigo-700">{overtimeResult.holidayOtHours} hrs</td>
-                      <td className="py-2.5 px-3 text-right font-bold text-indigo-900">{formatMoney(overtimeResult.holidayOtAmount)}</td>
-                    </tr>
-                    <tr className="font-bold text-sm border-t-2 border-gray-200 bg-gray-50/70">
-                      <td className="py-3 px-3 text-[#0A2A5E]">
-                        Final Overtime Amount Due
-                        <span className="text-[11px] text-gray-500 font-normal block">
-                          Regular OT ({formatMoney(overtimeResult.regularOtAmount)}) + Holiday OT ({formatMoney(overtimeResult.holidayOtAmount)})
-                        </span>
-                      </td>
-                      <td className="py-3 px-3 text-center text-xs font-bold text-gray-500">Final</td>
-                      <td className="py-3 px-3 text-right text-base text-[#006AC1] font-black">
-                        {formatMoney(overtimeResult.totalOtAmountDue)}
-                      </td>
-                    </tr>
-                  </>
-                )}
-              </tbody>
-            </table>
+                      {cancellation.creditsOnFile > 0 && (
+                        <tr className="hover:bg-gray-50/60 dark:hover:bg-white/[0.02] transition-colors">
+                          <td className="py-2.5 px-3">
+                            <span className="font-semibold text-[#0A2A5E] dark:text-slate-100 block">7. Applied Credits on File</span>
+                            <span className="text-[11px] text-gray-500 dark:text-slate-400 block">Existing account credit offset</span>
+                          </td>
+                          <td className="py-2.5 px-3 text-center text-gray-500 dark:text-slate-400">Credit</td>
+                          <td className="py-2.5 px-3 text-right font-bold text-emerald-700 dark:text-emerald-400">−{formatMoney(cancellation.creditsOnFile)}</td>
+                        </tr>
+                      )}
+
+                      <tr className="font-bold text-sm border-t-2 border-gray-200 dark:border-[#1E3B6B] bg-gray-50/70 dark:bg-[#08152B]">
+                        <td className="py-3 px-3">
+                          <span className="text-[#0A2A5E] dark:text-white block">
+                            {cancelResult.refundToClient > 0 ? 'Final Refund Owed to Client' : 'Final Balance Due from Client'}
+                          </span>
+                          <span className="text-[11px] text-gray-500 dark:text-slate-400 font-normal block">
+                            {formatMoney(cancelResult.grossRefund)} − {formatMoney(cancellation.processingFee || 0)}
+                            {cancellation.creditsOnFile > 0 ? ` − ${formatMoney(cancellation.creditsOnFile)}` : ''}
+                          </span>
+                        </td>
+                        <td className="py-3 px-3 text-center text-xs font-bold text-gray-500 dark:text-slate-400">Final</td>
+                        <td className={`py-3 px-3 text-right text-base font-black ${cancelResult.refundToClient > 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-[#006AC1] dark:text-[#38B6FF]'}`}>
+                          {formatMoney(cancelResult.refundToClient > 0 ? cancelResult.refundToClient : cancelResult.paymentDue)}
+                        </td>
+                      </tr>
+                    </>
+                  )}
+
+                  {/* 2. PRORATION AUDIT ROWS */}
+                  {mode === 'proration' && (
+                    <>
+                      <tr className="hover:bg-gray-50/60 dark:hover:bg-white/[0.02] transition-colors">
+                        <td className="py-2.5 px-3">
+                          <span className="font-semibold text-[#0A2A5E] dark:text-slate-100 block">1. Prior Plan Paid</span>
+                          <span className="text-[11px] text-gray-500 dark:text-slate-400 block">
+                            Coverage: {formatFriendlyDate(proration.coverageStart)} → {formatFriendlyDate(prorateResult.calculatedCoverageEnd)} ({workingDaysBase} working days)
+                          </span>
+                        </td>
+                        <td className="py-2.5 px-3 text-center font-semibold text-gray-700 dark:text-slate-300">{workingDaysBase} working days</td>
+                        <td className="py-2.5 px-3 text-right font-bold text-gray-800 dark:text-slate-100">{formatMoney(proration.currentPlanRate)}</td>
+                      </tr>
+                      <tr className="hover:bg-gray-50/60 dark:hover:bg-white/[0.02] transition-colors">
+                        <td className="py-2.5 px-3">
+                          <span className="font-semibold text-[#0A2A5E] dark:text-slate-100 block">2. Prior Plan Daily Pro-Rate</span>
+                          <span className="text-[11px] text-gray-500 dark:text-slate-400 block">
+                            {formatMoney(proration.currentPlanRate)} ÷ {workingDaysBase} working days
+                          </span>
+                        </td>
+                        <td className="py-2.5 px-3 text-center text-gray-500 dark:text-slate-400">Per working day</td>
+                        <td className="py-2.5 px-3 text-right font-bold text-gray-800 dark:text-slate-100">{formatMoney(prorateResult.currentDailyRate)}/day</td>
+                      </tr>
+                      <tr className="hover:bg-gray-50/60 dark:hover:bg-white/[0.02] transition-colors">
+                        <td className="py-2.5 px-3">
+                          <span className="font-semibold text-[#0A2A5E] dark:text-slate-100 block">3. Prior Plan Used Period</span>
+                          <span className="text-[11px] text-gray-500 dark:text-slate-400 block">
+                            {formatFriendlyDate(proration.coverageStart)} to {formatFriendlyDate(addDays(parseLocalDate(proration.planChangeEffectiveDate), -1))} ({prorateResult.daysOnOldPlan} working days)
+                          </span>
+                        </td>
+                        <td className="py-2.5 px-3 text-center font-bold text-[#006AC1] dark:text-[#38B6FF]">{prorateResult.daysOnOldPlan} working days</td>
+                        <td className="py-2.5 px-3 text-right font-bold text-[#0A2A5E] dark:text-white">{formatMoney(prorateResult.oldPlanUsageValue)}</td>
+                      </tr>
+                      <tr className="bg-[#F0F8FF]/70 dark:bg-[#0F2A4F]/55">
+                        <td className="py-2.5 px-3 font-bold text-[#006AC1] dark:text-[#38B6FF]">4. Remaining Unused Plan Credit</td>
+                        <td className="py-2.5 px-3 text-center text-gray-600 dark:text-slate-300">
+                          {formatMoney(proration.currentPlanRate)} − {formatMoney(prorateResult.oldPlanUsageValue)}
+                        </td>
+                        <td className="py-2.5 px-3 text-right font-bold text-emerald-700 dark:text-emerald-400">{formatMoney(prorateResult.remainingCredit)}</td>
+                      </tr>
+                      <tr className="hover:bg-gray-50/60 dark:hover:bg-white/[0.02] transition-colors">
+                        <td className="py-2.5 px-3 text-gray-700 dark:text-slate-200 font-semibold">5. New Plan Rate</td>
+                        <td className="py-2.5 px-3 text-center text-gray-500 dark:text-slate-400">New cycle</td>
+                        <td className="py-2.5 px-3 text-right font-bold text-gray-800 dark:text-slate-100">{formatMoney(proration.newPlanRate)}</td>
+                      </tr>
+                      <tr className="hover:bg-gray-50/60 dark:hover:bg-white/[0.02] transition-colors">
+                        <td className="py-2.5 px-3 text-gray-700 dark:text-slate-200 font-semibold">6. Less: Remaining Credit Applied</td>
+                        <td className="py-2.5 px-3 text-center text-emerald-700 dark:text-emerald-400 font-semibold">Credit offset</td>
+                        <td className="py-2.5 px-3 text-right font-bold text-emerald-700 dark:text-emerald-400">−{formatMoney(prorateResult.remainingCredit)}</td>
+                      </tr>
+                      {proration.creditsOnFile > 0 && (
+                        <tr className="hover:bg-gray-50/60 dark:hover:bg-white/[0.02] transition-colors">
+                          <td className="py-2.5 px-3 text-gray-700 dark:text-slate-200">7. Less: Applied Credits on File</td>
+                          <td className="py-2.5 px-3 text-center text-gray-500 dark:text-slate-400">Credit balance</td>
+                          <td className="py-2.5 px-3 text-right font-bold text-emerald-700 dark:text-emerald-400">−{formatMoney(proration.creditsOnFile)}</td>
+                        </tr>
+                      )}
+                      <tr className="font-bold text-sm border-t-2 border-gray-200 dark:border-[#1E3B6B] bg-gray-50/70 dark:bg-[#08152B]">
+                        <td className="py-3 px-3 text-[#0A2A5E] dark:text-white">
+                          {prorateResult.refundToClient > 0
+                            ? 'Remaining Client Credit / Refund'
+                            : 'One-Time Adjustment After Credit Applied'}
+                        </td>
+                        <td className="py-3 px-3 text-center text-xs font-bold text-gray-500 dark:text-slate-400">Final</td>
+                        <td className={`py-3 px-3 text-right text-base font-black ${prorateResult.refundToClient > 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-[#006AC1] dark:text-[#38B6FF]'}`}>
+                          {formatMoney(prorateResult.refundToClient > 0 ? prorateResult.refundToClient : prorateResult.oneTimeInvoiceAmount)}
+                        </td>
+                      </tr>
+                    </>
+                  )}
+
+                  {/* 3. ACTIVE CREDIT AUDIT ROWS */}
+                  {mode === 'active_credit' && (
+                    <>
+                      <tr className="hover:bg-gray-50/60 dark:hover:bg-white/[0.02] transition-colors">
+                        <td className="py-2.5 px-3">
+                          <span className="font-semibold text-[#0A2A5E] dark:text-slate-100 block">1. Base Plan Rate &amp; Cycle Basis</span>
+                          <span className="text-[11px] text-gray-500 dark:text-slate-400 block">
+                            {formatMoney(activeCredit.planRatePaid)} ÷ {workingDaysBase} working days in cycle
+                          </span>
+                        </td>
+                        <td className="py-2.5 px-3 text-center font-semibold text-gray-700 dark:text-slate-300">{workingDaysBase} working days</td>
+                        <td className="py-2.5 px-3 text-right font-bold text-gray-800 dark:text-slate-100">{formatMoney(activeCredit.planRatePaid)}</td>
+                      </tr>
+                      <tr className="hover:bg-gray-50/60 dark:hover:bg-white/[0.02] transition-colors">
+                        <td className="py-2.5 px-3">
+                          <span className="font-semibold text-[#0A2A5E] dark:text-slate-100 block">2. Derived Daily Rate</span>
+                          <span className="text-[11px] text-gray-500 dark:text-slate-400 block">
+                            {formatMoney(activeCredit.planRatePaid)} ÷ {workingDaysBase} days
+                          </span>
+                        </td>
+                        <td className="py-2.5 px-3 text-center text-gray-500 dark:text-slate-400">Per working day</td>
+                        <td className="py-2.5 px-3 text-right font-bold text-gray-800 dark:text-slate-100">{formatMoney(activeCreditResult.dailyRate)}/day</td>
+                      </tr>
+                      <tr className="hover:bg-gray-50/60 dark:hover:bg-white/[0.02] transition-colors">
+                        <td className="py-2.5 px-3">
+                          <span className="font-semibold text-[#0A2A5E] dark:text-slate-100 block">3. Derived Base Hourly Rate</span>
+                          <span className="text-[11px] text-gray-500 dark:text-slate-400 block">
+                            {formatMoney(activeCreditResult.dailyRate)} ÷ {activeCreditResult.shiftHours} hrs ({activeCredit.shiftType})
+                          </span>
+                        </td>
+                        <td className="py-2.5 px-3 text-center font-semibold text-[#006AC1] dark:text-[#38B6FF]">{activeCreditResult.shiftHours} hrs/shift</td>
+                        <td className="py-2.5 px-3 text-right font-bold text-[#0A2A5E] dark:text-white">{formatMoney(activeCreditResult.baseHourlyRate)}/hr</td>
+                      </tr>
+                      <tr className="bg-[#F0F8FF]/70 dark:bg-[#0F2A4F]/55">
+                        <td className="py-2.5 px-3 font-bold text-[#006AC1] dark:text-[#38B6FF]">4. Gross Adjustment Valuation</td>
+                        <td className="py-2.5 px-3 text-center text-[#006AC1] dark:text-[#38B6FF] font-semibold">
+                          {activeCreditResult.quantity} {activeCredit.creditUnitType.toLowerCase()} × {formatMoney(activeCreditResult.effectiveUnitRate)}
+                        </td>
+                        <td className="py-2.5 px-3 text-right font-bold text-emerald-700 dark:text-emerald-400">{formatMoney(activeCreditResult.grossCredit)}</td>
+                      </tr>
+
+                      {activeCreditResult.processingFee > 0 && (
+                        <tr className="hover:bg-gray-50/60 dark:hover:bg-white/[0.02] transition-colors">
+                          <td className="py-2.5 px-3">
+                            <span className="font-semibold text-[#0A2A5E] dark:text-slate-100 block">5. Less: Processing Fee</span>
+                            <span className="text-[11px] text-gray-500 dark:text-slate-400 block">Merchant or administrative processing deduction</span>
+                          </td>
+                          <td className="py-2.5 px-3 text-center text-gray-500 dark:text-slate-400">Fee</td>
+                          <td className="py-2.5 px-3 text-right font-bold text-rose-600 dark:text-rose-400">−{formatMoney(activeCreditResult.processingFee)}</td>
+                        </tr>
+                      )}
+
+                      <tr className="font-bold text-sm border-t-2 border-gray-200 dark:border-[#1E3B6B] bg-gray-50/70 dark:bg-[#08152B]">
+                        <td className="py-3 px-3 text-[#0A2A5E] dark:text-white">
+                          Final Credit / Refund Due
+                          <span className="text-[11px] text-gray-500 dark:text-slate-400 font-normal block">
+                            Destination: {activeCredit.destination}
+                          </span>
+                        </td>
+                        <td className="py-3 px-3 text-center text-xs font-bold text-gray-500 dark:text-slate-400">Final</td>
+                        <td className="py-3 px-3 text-right text-base text-emerald-700 dark:text-emerald-400 font-black">
+                          {formatMoney(activeCreditResult.netCreditRefund)}
+                        </td>
+                      </tr>
+                    </>
+                  )}
+
+                  {/* 4. OVERTIME AUDIT ROWS */}
+                  {mode === 'overtime' && (
+                    <>
+                      <tr className="hover:bg-gray-50/60 dark:hover:bg-white/[0.02] transition-colors">
+                        <td className="py-2.5 px-3">
+                          <span className="font-semibold text-[#0A2A5E] dark:text-slate-100 block">1. Base Plan Rate &amp; Shift Basis</span>
+                          <span className="text-[11px] text-gray-500 dark:text-slate-400 block">
+                            {formatMoney(overtime.basePlanRate)} ÷ {workingDaysBase} days ÷ {overtimeResult.shiftHours} hrs ({overtime.shiftType})
+                          </span>
+                        </td>
+                        <td className="py-2.5 px-3 text-center font-semibold text-gray-700 dark:text-slate-300">{workingDaysBase}d · {overtimeResult.shiftHours}h shift</td>
+                        <td className="py-2.5 px-3 text-right font-bold text-gray-800 dark:text-slate-100">{formatMoney(overtimeResult.baseHourlyRate)}/hr</td>
+                      </tr>
+                      <tr className="hover:bg-gray-50/60 dark:hover:bg-white/[0.02] transition-colors">
+                        <td className="py-2.5 px-3">
+                          <span className="font-semibold text-[#0A2A5E] dark:text-slate-100 block">
+                            2. Regular OT Hourly Rate ({(overtime.regularOtRateType || '150%') === '100%' ? '100% Legacy' : '150% Standard'})
+                          </span>
+                          <span className="text-[11px] text-gray-500 dark:text-slate-400 block">
+                            {formatMoney(overtimeResult.baseHourlyRate)} × {overtimeResult.regularOtMultiplier} multiplier
+                          </span>
+                        </td>
+                        <td className="py-2.5 px-3 text-center text-gray-500 dark:text-slate-400">
+                          {(overtime.regularOtRateType || '150%') === '100%' ? '1.0x Base' : '1.5x Multiplier'}
+                        </td>
+                        <td className="py-2.5 px-3 text-right font-bold text-gray-800 dark:text-slate-100">{formatMoney(overtimeResult.regularOtRate)}/hr</td>
+                      </tr>
+                      <tr className="bg-[#F0F8FF]/70 dark:bg-[#0F2A4F]/55">
+                        <td className="py-2.5 px-3">
+                          <span className="font-bold text-[#006AC1] dark:text-[#38B6FF] block">3. Regular Overtime Total</span>
+                          <span className="text-[11px] text-gray-600 dark:text-slate-300 block">
+                            {overtimeResult.regularOtHours} hrs × {formatMoney(overtimeResult.regularOtRate)}/hr
+                          </span>
+                        </td>
+                        <td className="py-2.5 px-3 text-center font-bold text-[#006AC1] dark:text-[#38B6FF]">
+                          {overtimeResult.regularOtHours} hrs
+                        </td>
+                        <td className="py-2.5 px-3 text-right font-bold text-[#0A2A5E] dark:text-white">{formatMoney(overtimeResult.regularOtAmount)}</td>
+                      </tr>
+                      <tr className="hover:bg-gray-50/60 dark:hover:bg-white/[0.02] transition-colors">
+                        <td className="py-2.5 px-3">
+                          <span className="font-semibold text-[#0A2A5E] dark:text-slate-100 block">4. Holiday OT Hourly Rate (200%)</span>
+                          <span className="text-[11px] text-gray-500 dark:text-slate-400 block">
+                            {formatMoney(overtimeResult.baseHourlyRate)} × 2.0 multiplier
+                          </span>
+                        </td>
+                        <td className="py-2.5 px-3 text-center text-gray-500 dark:text-slate-400">2.0x Multiplier</td>
+                        <td className="py-2.5 px-3 text-right font-bold text-gray-800 dark:text-slate-100">{formatMoney(overtimeResult.holidayOtRate)}/hr</td>
+                      </tr>
+                      <tr className="bg-indigo-50/50 dark:bg-indigo-950/40">
+                        <td className="py-2.5 px-3">
+                          <span className="font-bold text-indigo-800 dark:text-indigo-300 block">5. Holiday Overtime Total</span>
+                          <span className="text-[11px] text-gray-600 dark:text-slate-300 block">
+                            {overtimeResult.holidayOtHours} hrs × {formatMoney(overtimeResult.holidayOtRate)}/hr
+                          </span>
+                        </td>
+                        <td className="py-2.5 px-3 text-center font-bold text-indigo-700 dark:text-indigo-300">{overtimeResult.holidayOtHours} hrs</td>
+                        <td className="py-2.5 px-3 text-right font-bold text-indigo-900 dark:text-indigo-200">{formatMoney(overtimeResult.holidayOtAmount)}</td>
+                      </tr>
+                      <tr className="font-bold text-sm border-t-2 border-gray-200 dark:border-[#1E3B6B] bg-gray-50/70 dark:bg-[#08152B]">
+                        <td className="py-3 px-3 text-[#0A2A5E] dark:text-white">
+                          Final Overtime Amount Due
+                          <span className="text-[11px] text-gray-500 dark:text-slate-400 font-normal block">
+                            Regular OT ({formatMoney(overtimeResult.regularOtAmount)}) + Holiday OT ({formatMoney(overtimeResult.holidayOtAmount)})
+                          </span>
+                        </td>
+                        <td className="py-3 px-3 text-center text-xs font-bold text-gray-500 dark:text-slate-400">Final</td>
+                        <td className="py-3 px-3 text-right text-base text-[#006AC1] dark:text-[#38B6FF] font-black">
+                          {formatMoney(overtimeResult.totalOtAmountDue)}
+                        </td>
+                      </tr>
+                    </>
+                  )}
+                </tbody>
+              </motion.table>
+            </AnimatePresence>
           </div>
-        </div>
+        </motion.div>
 
         {/* Collapsible Client Tie-Up Message Preview & Editor */}
-        <div className="bg-white rounded-3xl border border-gray-200/80 shadow-xs overflow-hidden">
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.28, delay: 0.08, ease: [0.2, 0, 0, 1] }}
+          className="bg-white dark:bg-[#0B1B36] rounded-3xl border border-gray-200/80 dark:border-[#1B335C] shadow-xs overflow-hidden"
+        >
           <button
             type="button"
             onClick={() => setIsMessagePreviewOpen(prev => !prev)}
-            className="w-full px-6 py-4 flex items-center justify-between gap-3 text-left hover:bg-gray-50/80 transition-colors cursor-pointer"
+            className="w-full px-6 py-4 flex items-center justify-between gap-3 text-left hover:bg-gray-50/80 dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
             aria-expanded={isMessagePreviewOpen}
           >
             <div className="flex items-center gap-2.5 min-w-0">
-              <MessageSquareText size={16} className="text-[#006AC1] shrink-0" />
+              <MessageSquareText size={16} className="text-[#006AC1] dark:text-[#38B6FF] shrink-0" />
               <div className="min-w-0">
-                <h3 className="text-sm font-bold text-[#0A2A5E] font-display truncate">
+                <h3 className="text-sm font-bold text-[#0A2A5E] dark:text-white font-display truncate">
                   Client Tie-Up Message Preview
                 </h3>
-                <p className="text-xs text-gray-500 truncate">
+                <p className="text-xs text-gray-500 dark:text-slate-400 truncate">
                   Review or customize wording before pasting into email or Slack.
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-2 shrink-0 text-xs font-semibold text-gray-500">
+            <div className="flex items-center gap-2 shrink-0 text-xs font-semibold text-gray-500 dark:text-slate-400">
               {customMessageDraft !== null && (
-                <span className="text-[#006AC1]">Edited</span>
+                <span className="text-[#006AC1] dark:text-[#38B6FF]">Edited</span>
               )}
-              {isMessagePreviewOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+              <motion.span
+                animate={{ rotate: isMessagePreviewOpen ? 180 : 0 }}
+                transition={{ type: 'spring', stiffness: 400, damping: 26 }}
+                className="inline-flex"
+              >
+                <ChevronDown size={16} />
+              </motion.span>
             </div>
           </button>
 
           <AnimatePresence initial={false}>
             {isMessagePreviewOpen && (
               <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.16 }}
-                className="px-6 pb-5 pt-1 border-t border-gray-100 space-y-3"
+                key="message-preview-body"
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.18, ease: [0.2, 0, 0, 1] }}
+                className="px-6 pb-5 pt-2 border-t border-gray-100 dark:border-[#1B335C] space-y-3"
               >
                 <textarea
                   value={effectiveMessage}
                   onChange={e => setCustomMessageDraft(e.target.value)}
                   rows={9}
                   aria-label="Client tie-up message preview"
-                  className="w-full p-3.5 bg-gray-50 border border-gray-200 rounded-2xl text-xs font-medium text-slate-800 leading-relaxed focus:bg-white focus:border-[#00B2FF] focus:ring-2 focus:ring-[#00B2FF]/20 outline-none resize-y transition-all"
+                  className="w-full p-3.5 bg-gray-50 dark:bg-[#08152B] border border-gray-200 dark:border-[#1F3A68] rounded-2xl text-xs font-medium text-slate-800 dark:text-slate-200 leading-relaxed focus:bg-white dark:focus:bg-[#0D2142] focus:border-[#00B2FF] focus:ring-2 focus:ring-[#00B2FF]/20 outline-none resize-y transition-colors"
                 />
 
                 <div className="flex items-center justify-between gap-3 flex-wrap">
-                  <div className="text-[11px] text-gray-500">
+                  <div className="text-[11px] text-gray-500 dark:text-slate-400">
                     {customMessageDraft !== null ? (
-                      <button
+                      <motion.button
                         type="button"
+                        whileTap={{ scale: 0.96 }}
                         onClick={() => setCustomMessageDraft(null)}
-                        className="text-[#006AC1] hover:underline font-semibold cursor-pointer"
+                        className="text-[#006AC1] dark:text-[#38B6FF] hover:underline font-semibold cursor-pointer"
                       >
                         Revert to auto-generated breakdown
-                      </button>
+                      </motion.button>
                     ) : (
                       <span>Synced live with calculator parameters</span>
                     )}
                   </div>
 
-                  <button
+                  <motion.button
                     type="button"
+                    whileHover={{ scale: 1.03, y: -1 }}
+                    whileTap={{ scale: 0.96 }}
+                    transition={{ type: 'spring', stiffness: 450, damping: 26 }}
                     onClick={handleCopyEmail}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#001736] hover:bg-[#0A2A5E] text-white text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#001736] dark:bg-[#006AC1] hover:bg-[#0A2A5E] dark:hover:bg-[#0057A3] text-white text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
                   >
                     {copied ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />}
                     <span>{copied ? 'Copied to Clipboard' : 'Copy Client Message'}</span>
-                  </button>
+                  </motion.button>
                 </div>
               </motion.div>
             )}
           </AnimatePresence>
-        </div>
+        </motion.div>
       </div>
     </div>
   );
