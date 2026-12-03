@@ -351,7 +351,19 @@ export function ScenarioView({
     } else if (scenario.mode === 'proration') {
       setProration(scenario.inputs as ProrationInput);
     } else if (scenario.mode === 'active_credit') {
-      setActiveCredit(scenario.inputs as ActiveCreditInput);
+      const inp = scenario.inputs;
+      const billingCycleDays = inp.billingCycleDays === 30 ? 30 : 28;
+      setActiveCredit({
+        clientName: inp.clientName || '',
+        billingCycleDays,
+        workingDaysInCycle: Number(inp.workingDaysInCycle) || (billingCycleDays === 28 ? 20 : 22),
+        planRatePaid: Math.max(0, Number(inp.planRatePaid) || 0),
+        creditUnitType: inp.creditUnitType === 'Hours' ? 'Hours' : 'Days',
+        quantityToCredit: Math.max(0, Number(inp.quantityToCredit) || 0),
+        shiftType: inp.shiftType === 'Part-Time' ? 'Part-Time' : 'Full-Time',
+        destination: inp.destination === 'Direct Refund (Cash)' ? 'Direct Refund (Cash)' : 'Invoice Credit Balance',
+        processingFee: Math.max(0, Number(inp.processingFee) || 0)
+      });
     } else if (scenario.mode === 'overtime') {
       setOvertime(scenario.inputs as OvertimeInput);
     }

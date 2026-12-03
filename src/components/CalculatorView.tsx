@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { CalculationMode, CancellationInput, ProrationInput, ActiveCreditInput, OvertimeInput, Scenario } from '../types';
 import { calculateCancellation, calculateProration, calculateActiveCredit, calculateOvertime } from '../utils/calculator';
 import { formatFriendlyDate, addDays, parseLocalDate } from '../utils/date';
@@ -43,6 +43,118 @@ const INPUT_CLASS =
 
 const MONEY_INPUT_CLASS =
   'w-full pl-7 pr-3 py-2.5 bg-gray-50 dark:bg-[#08152B] border border-gray-200 dark:border-[#1F3A68] rounded-xl text-xs font-semibold text-[#0A2A5E] dark:text-slate-100 placeholder:text-gray-400 dark:placeholder:text-slate-500 tabular-nums focus:ring-2 focus:ring-[#00B2FF]/40 focus:border-[#00B2FF] focus:bg-white dark:focus:bg-[#0D2142] outline-none transition-colors';
+
+interface NumericInputProps {
+  id?: string;
+  value: number;
+  onChange: (value: number) => void;
+  min?: number;
+  max?: number;
+  allowDecimals?: boolean;
+  emptyWhenZero?: boolean;
+  placeholder?: string;
+  className?: string;
+  ariaLabel?: string;
+}
+
+function formatNumericValue(value: number, emptyWhenZero: boolean): string {
+  if (!Number.isFinite(value)) return '';
+  if (emptyWhenZero && value === 0) return '';
+  return String(value);
+}
+
+function NumericInput({
+  id,
+  value,
+  onChange,
+  min = 0,
+  max,
+  allowDecimals = true,
+  emptyWhenZero = true,
+  placeholder,
+  className,
+  ariaLabel
+}: NumericInputProps) {
+  const safeValue = Number.isFinite(value) ? value : 0;
+  const [draft, setDraft] = useState<string>(() => formatNumericValue(safeValue, emptyWhenZero));
+  const isFocusedRef = useRef(false);
+
+  useEffect(() => {
+    if (!isFocusedRef.current) {
+      setDraft(formatNumericValue(safeValue, emptyWhenZero));
+    }
+  }, [safeValue, emptyWhenZero]);
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const raw = e.target.value.replace(/[$,\s]/g, '');
+    const pattern = allowDecimals ? /^\d*\.?\d*$/ : /^\d*$/;
+    if (!pattern.test(raw)) return;
+
+    setDraft(raw);
+
+    if (raw === '' || raw === '.') {
+      onChange(min > 0 ? min : 0);
+      return;
+    }
+
+    const parsed = Number(raw);
+    if (!Number.isFinite(parsed)) return;
+
+    let next = parsed;
+    if (next < min) next = min;
+    if (max !== undefined && next > max) next = max;
+    onChange(next);
+  };
+
+  const handleFocus = () => {
+    isFocusedRef.current = true;
+  };
+
+  const handleBlur = () => {
+    isFocusedRef.current = false;
+    if (draft === '' || draft === '.') {
+      const fallback = min > 0 ? min : 0;
+      if (fallback !== safeValue) {
+        onChange(fallback);
+      }
+      setDraft(formatNumericValue(fallback, emptyWhenZero));
+      return;
+    }
+
+    const parsed = Number(draft);
+    if (!Number.isFinite(parsed)) {
+      const fallback = min > 0 ? min : 0;
+      if (fallback !== safeValue) {
+        onChange(fallback);
+      }
+      setDraft(formatNumericValue(fallback, emptyWhenZero));
+      return;
+    }
+
+    let clamped = parsed;
+    if (clamped < min) clamped = min;
+    if (max !== undefined && clamped > max) clamped = max;
+    if (clamped !== safeValue) {
+      onChange(clamped);
+    }
+    setDraft(formatNumericValue(clamped, emptyWhenZero));
+  };
+
+  return (
+    <input
+      id={id}
+      type="text"
+      inputMode={allowDecimals ? 'decimal' : 'numeric'}
+      value={draft}
+      onChange={handleChange}
+      onFocus={handleFocus}
+      onBlur={handleBlur}
+      placeholder={placeholder}
+      aria-label={ariaLabel}
+      className={className}
+    />
+  );
+}
 
 export function CalculatorView({
   mode,
@@ -591,14 +703,18 @@ This amount will be included on your upcoming billing cycle. Please let us know 
             </div>
 
             <div className="flex items-center justify-between bg-gray-50/80 dark:bg-[#08152B] px-3.5 py-2 rounded-xl border border-gray-200/80 dark:border-[#1B335C]">
-              <span className="text-xs font-medium text-gray-600 dark:text-slate-300">Custom working days override</span>
+              <label htmlFor="working-days-override" className="text-xs font-medium text-gray-600 dark:text-slate-300">
+                Custom working days override
+              </label>
               <div className="flex items-center gap-1.5">
-                <input
-                  type="number"
+                <NumericInput
+                  id="working-days-override"
                   value={workingDaysBase}
-                  onChange={e => handleWorkingDaysChange(Math.max(1, Number(e.target.value)))}
-                  min="1"
-                  max="31"
+                  onChange={handleWorkingDaysChange}
+                  min={1}
+                  max={31}
+                  allowDecimals={false}
+                  emptyWhenZero={false}
                   className="w-14 py-1 px-2 bg-white dark:bg-[#0B1B36] border border-gray-300 dark:border-[#1F3A68] rounded-lg text-xs font-bold text-center text-[#0A2A5E] dark:text-slate-100 tabular-nums focus:border-[#00B2FF] focus:ring-1 focus:ring-[#00B2FF] outline-none"
                 />
                 <span className="text-xs text-gray-500 dark:text-slate-400 font-medium">days</span>
@@ -647,17 +763,15 @@ This amount will be included on your upcoming billing cycle. Please let us know 
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#0A2A5E] dark:text-slate-200 mb-1">
+                  <label htmlFor="cancel-payment-amount" className="block text-xs font-bold text-[#0A2A5E] dark:text-slate-200 mb-1">
                     Plan Rate Paid ($)
                   </label>
                   <div className="relative">
-                    <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400 dark:text-slate-500 text-xs font-bold">$</span>
-                    <input
-                      type="number"
-                      value={cancellation.paymentAmount || ''}
-                      step="0.01"
-                      min="0"
-                      onChange={e => handleCancelChange('paymentAmount', Math.max(0, Number(e.target.value)))}
+                    <span className="pointer-events-none select-none absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400 dark:text-slate-500 text-xs font-bold">$</span>
+                    <NumericInput
+                      id="cancel-payment-amount"
+                      value={cancellation.paymentAmount}
+                      onChange={val => handleCancelChange('paymentAmount', val)}
                       className={MONEY_INPUT_CLASS}
                       placeholder="1495.00"
                     />
@@ -706,17 +820,15 @@ This amount will be included on your upcoming billing cycle. Please let us know 
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-bold text-[#0A2A5E] dark:text-slate-200 mb-1">
+                    <label htmlFor="cancel-processing-fee" className="block text-xs font-bold text-[#0A2A5E] dark:text-slate-200 mb-1">
                       Less: Processing Fee ($)
                     </label>
                     <div className="relative">
-                      <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400 dark:text-slate-500 text-xs font-bold">$</span>
-                      <input
-                        type="number"
-                        value={cancellation.processingFee || ''}
-                        step="0.01"
-                        min="0"
-                        onChange={e => handleCancelChange('processingFee', Math.max(0, Number(e.target.value)))}
+                      <span className="pointer-events-none select-none absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400 dark:text-slate-500 text-xs font-bold">$</span>
+                      <NumericInput
+                        id="cancel-processing-fee"
+                        value={cancellation.processingFee}
+                        onChange={val => handleCancelChange('processingFee', val)}
                         className={MONEY_INPUT_CLASS}
                         placeholder="43.66"
                       />
@@ -724,17 +836,15 @@ This amount will be included on your upcoming billing cycle. Please let us know 
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#0A2A5E] dark:text-slate-200 mb-1">
+                    <label htmlFor="cancel-credits-on-file" className="block text-xs font-bold text-[#0A2A5E] dark:text-slate-200 mb-1">
                       Credits on File ($)
                     </label>
                     <div className="relative">
-                      <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400 dark:text-slate-500 text-xs font-bold">$</span>
-                      <input
-                        type="number"
-                        value={cancellation.creditsOnFile || ''}
-                        step="0.01"
-                        min="0"
-                        onChange={e => handleCancelChange('creditsOnFile', Math.max(0, Number(e.target.value)))}
+                      <span className="pointer-events-none select-none absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400 dark:text-slate-500 text-xs font-bold">$</span>
+                      <NumericInput
+                        id="cancel-credits-on-file"
+                        value={cancellation.creditsOnFile}
+                        onChange={val => handleCancelChange('creditsOnFile', val)}
                         className={MONEY_INPUT_CLASS}
                         placeholder="0.00"
                       />
@@ -787,34 +897,30 @@ This amount will be included on your upcoming billing cycle. Please let us know 
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-bold text-[#0A2A5E] dark:text-slate-200 mb-1">
+                    <label htmlFor="proration-current-rate" className="block text-xs font-bold text-[#0A2A5E] dark:text-slate-200 mb-1">
                       Prior Plan Rate ($)
                     </label>
                     <div className="relative">
-                      <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400 dark:text-slate-500 text-xs font-bold">$</span>
-                      <input
-                        type="number"
-                        value={proration.currentPlanRate || ''}
-                        step="0.01"
-                        min="0"
-                        onChange={e => handleProrationChange('currentPlanRate', Math.max(0, Number(e.target.value)))}
+                      <span className="pointer-events-none select-none absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400 dark:text-slate-500 text-xs font-bold">$</span>
+                      <NumericInput
+                        id="proration-current-rate"
+                        value={proration.currentPlanRate}
+                        onChange={val => handleProrationChange('currentPlanRate', val)}
                         className={MONEY_INPUT_CLASS}
                         placeholder="1295.00"
                       />
                     </div>
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#0A2A5E] dark:text-slate-200 mb-1">
+                    <label htmlFor="proration-new-rate" className="block text-xs font-bold text-[#0A2A5E] dark:text-slate-200 mb-1">
                       New Plan Rate ($)
                     </label>
                     <div className="relative">
-                      <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400 dark:text-slate-500 text-xs font-bold">$</span>
-                      <input
-                        type="number"
-                        value={proration.newPlanRate || ''}
-                        step="0.01"
-                        min="0"
-                        onChange={e => handleProrationChange('newPlanRate', Math.max(0, Number(e.target.value)))}
+                      <span className="pointer-events-none select-none absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400 dark:text-slate-500 text-xs font-bold">$</span>
+                      <NumericInput
+                        id="proration-new-rate"
+                        value={proration.newPlanRate}
+                        onChange={val => handleProrationChange('newPlanRate', val)}
                         className={MONEY_INPUT_CLASS}
                         placeholder="2295.00"
                       />
@@ -835,17 +941,15 @@ This amount will be included on your upcoming billing cycle. Please let us know 
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#0A2A5E] dark:text-slate-200 mb-1">
+                  <label htmlFor="proration-credits-on-file" className="block text-xs font-bold text-[#0A2A5E] dark:text-slate-200 mb-1">
                     Credits on File ($)
                   </label>
                   <div className="relative">
-                    <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400 dark:text-slate-500 text-xs font-bold">$</span>
-                    <input
-                      type="number"
-                      value={proration.creditsOnFile || ''}
-                      step="0.01"
-                      min="0"
-                      onChange={e => handleProrationChange('creditsOnFile', Math.max(0, Number(e.target.value)))}
+                    <span className="pointer-events-none select-none absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400 dark:text-slate-500 text-xs font-bold">$</span>
+                    <NumericInput
+                      id="proration-credits-on-file"
+                      value={proration.creditsOnFile}
+                      onChange={val => handleProrationChange('creditsOnFile', val)}
                       className={MONEY_INPUT_CLASS}
                       placeholder="0.00"
                     />
@@ -867,17 +971,15 @@ This amount will be included on your upcoming billing cycle. Please let us know 
                 <h3 className="text-xs font-bold text-[#006AC1] dark:text-[#38B6FF]">Active Plan Adjustment Details</h3>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#0A2A5E] dark:text-slate-200 mb-1">
+                  <label htmlFor="active-credit-plan-rate" className="block text-xs font-bold text-[#0A2A5E] dark:text-slate-200 mb-1">
                     Plan Rate Paid ($)
                   </label>
                   <div className="relative">
-                    <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400 dark:text-slate-500 text-xs font-bold">$</span>
-                    <input
-                      type="number"
-                      value={activeCredit.planRatePaid || ''}
-                      step="0.01"
-                      min="0"
-                      onChange={e => handleActiveCreditChange('planRatePaid', Math.max(0, Number(e.target.value)))}
+                    <span className="pointer-events-none select-none absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400 dark:text-slate-500 text-xs font-bold">$</span>
+                    <NumericInput
+                      id="active-credit-plan-rate"
+                      value={activeCredit.planRatePaid}
+                      onChange={val => handleActiveCreditChange('planRatePaid', val)}
                       className={MONEY_INPUT_CLASS}
                       placeholder="1495.00"
                     />
@@ -920,15 +1022,14 @@ This amount will be included on your upcoming billing cycle. Please let us know 
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#0A2A5E] dark:text-slate-200 mb-1">
+                  <label htmlFor="active-credit-quantity" className="block text-xs font-bold text-[#0A2A5E] dark:text-slate-200 mb-1">
                     Quantity to Credit ({activeCredit.creditUnitType})
                   </label>
-                  <input
-                    type="number"
+                  <NumericInput
+                    id="active-credit-quantity"
                     value={activeCredit.quantityToCredit}
-                    step={activeCredit.creditUnitType === 'Hours' ? '0.5' : '1'}
-                    min="0"
-                    onChange={e => handleActiveCreditChange('quantityToCredit', Math.max(0, Number(e.target.value)))}
+                    onChange={val => handleActiveCreditChange('quantityToCredit', val)}
+                    emptyWhenZero={false}
                     className={`${INPUT_CLASS} tabular-nums`}
                     placeholder={activeCredit.creditUnitType === 'Days' ? 'e.g. 3' : 'e.g. 24'}
                   />
@@ -1008,17 +1109,15 @@ This amount will be included on your upcoming billing cycle. Please let us know 
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#0A2A5E] dark:text-slate-200 mb-1">
+                  <label htmlFor="active-credit-processing-fee" className="block text-xs font-bold text-[#0A2A5E] dark:text-slate-200 mb-1">
                     Less: Processing / Admin Fee ($)
                   </label>
                   <div className="relative">
-                    <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400 dark:text-slate-500 text-xs font-bold">$</span>
-                    <input
-                      type="number"
-                      value={activeCredit.processingFee || ''}
-                      step="0.01"
-                      min="0"
-                      onChange={e => handleActiveCreditChange('processingFee', Math.max(0, Number(e.target.value)))}
+                    <span className="pointer-events-none select-none absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400 dark:text-slate-500 text-xs font-bold">$</span>
+                    <NumericInput
+                      id="active-credit-processing-fee"
+                      value={activeCredit.processingFee}
+                      onChange={val => handleActiveCreditChange('processingFee', val)}
                       className={MONEY_INPUT_CLASS}
                       placeholder="0.00"
                     />
@@ -1040,17 +1139,15 @@ This amount will be included on your upcoming billing cycle. Please let us know 
                 <h3 className="text-xs font-bold text-[#006AC1] dark:text-[#38B6FF]">Overtime Parameters</h3>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#0A2A5E] dark:text-slate-200 mb-1">
+                  <label htmlFor="overtime-base-rate" className="block text-xs font-bold text-[#0A2A5E] dark:text-slate-200 mb-1">
                     Base Plan Rate ($)
                   </label>
                   <div className="relative">
-                    <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400 dark:text-slate-500 text-xs font-bold">$</span>
-                    <input
-                      type="number"
-                      value={overtime.basePlanRate || ''}
-                      step="0.01"
-                      min="0"
-                      onChange={e => handleOvertimeChange('basePlanRate', Math.max(0, Number(e.target.value)))}
+                    <span className="pointer-events-none select-none absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400 dark:text-slate-500 text-xs font-bold">$</span>
+                    <NumericInput
+                      id="overtime-base-rate"
+                      value={overtime.basePlanRate}
+                      onChange={val => handleOvertimeChange('basePlanRate', val)}
                       className={MONEY_INPUT_CLASS}
                       placeholder="1495.00"
                     />
@@ -1120,19 +1217,18 @@ This amount will be included on your upcoming billing cycle. Please let us know 
 
                   <div>
                     <div className="flex items-center justify-between mb-1">
-                      <label className="block text-xs font-bold text-[#0A2A5E] dark:text-slate-200">
+                      <label htmlFor="overtime-regular-hours" className="block text-xs font-bold text-[#0A2A5E] dark:text-slate-200">
                         Regular Overtime Hours
                       </label>
                       <span className="text-[11px] font-medium text-gray-500 dark:text-slate-400 tabular-nums">
                         {overtime.regularOtHours} hrs × {formatMoney(overtimeResult.regularOtRate)} = {formatMoney(overtimeResult.regularOtAmount)}
                       </span>
                     </div>
-                    <input
-                      type="number"
+                    <NumericInput
+                      id="overtime-regular-hours"
                       value={overtime.regularOtHours}
-                      step="0.5"
-                      min="0"
-                      onChange={e => handleOvertimeChange('regularOtHours', Math.max(0, Number(e.target.value)))}
+                      onChange={val => handleOvertimeChange('regularOtHours', val)}
+                      emptyWhenZero={false}
                       className={`${INPUT_CLASS} tabular-nums`}
                       placeholder="e.g. 5.0"
                     />
@@ -1141,19 +1237,18 @@ This amount will be included on your upcoming billing cycle. Please let us know 
 
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <label className="block text-xs font-bold text-[#0A2A5E] dark:text-slate-200">
+                    <label htmlFor="overtime-holiday-hours" className="block text-xs font-bold text-[#0A2A5E] dark:text-slate-200">
                       Holiday Overtime Hours (200%)
                     </label>
                     <span className="text-[11px] font-semibold text-indigo-700 dark:text-indigo-400 tabular-nums">
                       2.0x · {formatMoney(overtimeResult.holidayOtRate)}/hr
                     </span>
                   </div>
-                  <input
-                    type="number"
+                  <NumericInput
+                    id="overtime-holiday-hours"
                     value={overtime.holidayOtHours}
-                    step="0.5"
-                    min="0"
-                    onChange={e => handleOvertimeChange('holidayOtHours', Math.max(0, Number(e.target.value)))}
+                    onChange={val => handleOvertimeChange('holidayOtHours', val)}
+                    emptyWhenZero={false}
                     className={`${INPUT_CLASS} tabular-nums`}
                     placeholder="e.g. 2.0"
                   />

@@ -212,7 +212,8 @@ export function calculateActiveCredit(input: ActiveCreditInput) {
   const effectiveUnitRate = input.creditUnitType === 'Days' ? dailyRate : baseHourlyRate;
   const quantity = Math.max(0, input.quantityToCredit || 0);
   const grossCredit = Math.round(quantity * effectiveUnitRate * 100) / 100;
-  const processingFee = input.processingFee || 0;
+  const rawProcessingFee = Number(input.processingFee);
+  const processingFee = Number.isFinite(rawProcessingFee) ? Math.max(0, rawProcessingFee) : 0;
   const netCreditRefund = Math.max(0, Math.round((grossCredit - processingFee) * 100) / 100);
 
   return {
